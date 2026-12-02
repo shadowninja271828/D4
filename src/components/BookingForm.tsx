@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
@@ -199,6 +199,11 @@ export function BookingForm() {
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+
+  // Ensure navigating to /book from a scrolled home page always starts cleanly at the top.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
 
   const todayISO = now ? toISODate(now) : "";
   const defaultDate = useMemo(() => (now ? findFirstAvailableISO(now) : ""), [now]);

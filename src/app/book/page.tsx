@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Clock, MapPin, Phone } from "lucide-react";
 import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { BookingForm } from "@/components/BookingForm";
 import { Reveal } from "@/components/motion";
 import { salon } from "@/data/salon";
@@ -17,7 +16,7 @@ export default function BookPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pt-20 pb-14 sm:pt-28 sm:pb-20">
+      <main className="flex-1 pt-20 pb-8 sm:pt-24 sm:pb-12">
         <div className="container-x">
           <Link
             href="/"
@@ -26,21 +25,21 @@ export default function BookPage() {
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to home
           </Link>
 
-          <div className="mt-5 grid items-start gap-6 lg:grid-cols-12 lg:gap-10">
+          <div className="mt-4 grid items-start gap-5 lg:grid-cols-12 lg:gap-10">
             {/* Concise sticky left column */}
             <aside className="lg:sticky lg:top-24 lg:col-span-4">
               <Reveal>
                 <p className="eyebrow">Appointments</p>
-                <h1 className="mt-3 text-[2.25rem] leading-[1.02] font-medium sm:text-5xl">
+                <h1 className="mt-2.5 text-[2.1rem] leading-[1.02] font-medium sm:text-5xl">
                   Reserve your <span className="italic text-gold">chair</span>
                 </h1>
-                <p className="mt-3 text-[0.95rem] leading-relaxed">
+                <p className="mt-2.5 text-sm leading-relaxed sm:text-[0.95rem]">
                   Pick your services and slot — confirm directly on WhatsApp in seconds.
                 </p>
               </Reveal>
 
               {/* Compact salon info card */}
-              <Reveal delay={0.08} className="card mt-5 space-y-3 p-4 text-xs sm:p-5 sm:text-sm">
+              <Reveal delay={0.08} className="card mt-4 space-y-2.5 p-4 text-xs sm:p-5 sm:text-sm">
                 <p className="flex gap-2.5">
                   <MapPin className="h-4 w-4 shrink-0 translate-y-0.5 text-gold" aria-hidden />
                   <span>
@@ -70,7 +69,6 @@ export default function BookPage() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }
