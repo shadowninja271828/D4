@@ -361,26 +361,20 @@ export function BookingForm() {
       return;
     }
 
-    const prettyDate = parseISODate(date).toLocaleDateString("en-IN", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-    });
-    const serviceLines = selectedServices.map(
-      (s) => `  - ${s.name} (${s.from ? "from " : ""}${formatINR(s.price)})`
-    );
-    const durationPart = totalMinutes > 0 ? ` · ~${formatDuration(totalMinutes)}` : "";
+    const categoriesPicked = [...new Set(selectedServices.map((s) => s.category))];
+    const forLine = categoriesPicked.join(", ");
+    const serviceNames = selectedServices.map((s) => s.name).join(" + ");
+    const priceText = `${hasFromPrice ? "from " : ""}${formatINR(totalPrice)}`;
+    const durationText = totalMinutes > 0 ? ` • ~${formatDuration(totalMinutes).replace(/min$/, "mins")}` : "";
 
     const msg = [
-      `Hello ${salon.name}! I'd like to book an appointment.`,
-      ``,
-      `Name: ${name.trim()}`,
-      `Services:`,
-      ...serviceLines,
-      `Estimated Total: ${hasFromPrice ? "from " : ""}${formatINR(totalPrice)}${durationPart}`,
-      `Date: ${prettyDate}`,
-      `Time: ${to12h(time)}`,
-      notes.trim() ? `Notes: ${notes.trim()}` : "",
+      `Hi ${salon.name}! I'd like to book an appointment:`,
+      `• Name: ${name.trim()}`,
+      forLine ? `• For: ${forLine}` : "",
+      `• Services: ${serviceNames} (${priceText}${durationText})`,
+      `• Date: ${shortDateLabel(date)}`,
+      `• Time: ${to12h(time)}`,
+      notes.trim() ? `• Note: ${notes.trim()}` : "",
     ]
       .filter(Boolean)
       .join("\n");
