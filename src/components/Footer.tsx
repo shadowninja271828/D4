@@ -3,8 +3,8 @@ import { salon } from "@/data/salon";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line pt-14 pb-28 md:pb-12">
-      <div className="container-x grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-line pt-10 pb-24 md:pt-14 md:pb-12">
+      <div className="container-x grid gap-7 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <p className="font-display text-3xl text-ink">
             Devdas <span className="italic text-gold">Family Saloon</span>

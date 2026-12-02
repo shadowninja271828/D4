@@ -19,15 +19,15 @@ export function Hero() {
   };
 
   return (
-    <section ref={ref} className="relative overflow-hidden pt-24 pb-14 sm:pt-32 md:pb-24">
-      <div className="container-x grid items-center gap-10 md:grid-cols-12 md:gap-8">
+    <section ref={ref} className="relative overflow-hidden pt-20 pb-8 sm:pt-32 md:pb-24">
+      <div className="container-x grid items-center gap-7 md:grid-cols-12 md:gap-8">
         {/* Copy */}
         <div className="md:col-span-6 lg:col-span-5">
           <motion.p initial="hidden" animate="show" custom={0} variants={line} className="eyebrow">
             Unisex salon · Champadanga
           </motion.p>
 
-          <h1 className="mt-5 text-[2.9rem] leading-[0.98] font-medium sm:text-6xl lg:text-[4.6rem]">
+          <h1 className="mt-3.5 text-[2.5rem] leading-[0.98] font-medium sm:mt-5 sm:text-6xl lg:text-[4.6rem]">
             <motion.span initial="hidden" animate="show" custom={1} variants={line} className="block">
               Crafted cuts
             </motion.span>
@@ -44,7 +44,7 @@ export function Hero() {
             animate="show"
             custom={4}
             variants={line}
-            className="mt-6 max-w-md text-[1.02rem] leading-relaxed"
+            className="mt-4 max-w-md text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]"
           >
             Sharp fades, soft layers, calm facials and wedding-day looks. Local, friendly
             and with honest prices, right on Champadanga Road.
@@ -55,7 +55,7 @@ export function Hero() {
             animate="show"
             custom={5}
             variants={line}
-            className="mt-8 flex flex-col gap-3 sm:flex-row"
+            className="mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:gap-3"
           >
             <Link href="/book" id="hero-book" className="btn-primary group">
               Book an appointment
@@ -71,7 +71,7 @@ export function Hero() {
             animate="show"
             custom={6}
             variants={line}
-            className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 text-sm"
+            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-xs sm:mt-9 sm:gap-x-6 sm:pt-6 sm:text-sm"
           >
             <a
               href={salon.links.reviews}
@@ -83,7 +83,7 @@ export function Hero() {
                 {[0, 1, 2, 3, 4].map((i) => (
                   <Star
                     key={i}
-                    className={`h-4 w-4 ${i < 4 ? "fill-gold text-gold" : "fill-gold/40 text-gold"}`}
+                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${i < 4 ? "fill-gold text-gold" : "fill-gold/40 text-gold"}`}
                   />
                 ))}
               </span>
@@ -92,8 +92,8 @@ export function Hero() {
                 <span className="text-stone/70"> · {salon.reviewCount} reviews</span>
               </span>
             </a>
-            <span className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-gold" /> Moktarpur, Champadanga
+            <span className="flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-gold sm:h-4 sm:w-4" /> Moktarpur, Champadanga
             </span>
           </motion.div>
         </div>
@@ -104,7 +104,7 @@ export function Hero() {
             initial={{ opacity: 0, scale: 0.96, clipPath: "inset(8% 8% 8% 8% round 2rem)" }}
             animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 2rem)" }}
             transition={{ duration: 1.2, ease, delay: 0.1 }}
-            className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift sm:aspect-[5/5] lg:ml-10"
+            className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-lift sm:aspect-[5/5] sm:rounded-[2rem] lg:ml-10"
           >
             <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
               <Image

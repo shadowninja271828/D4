@@ -28,11 +28,11 @@ const values = [
 
 export function About() {
   return (
-    <section id="about" className="relative bg-sand/70 py-20 sm:py-28">
-      <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <section id="about" className="relative bg-sand/70 py-12 sm:py-24">
+      <div className="container-x grid gap-8 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-5">
           <div className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-lift">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] shadow-lift lg:aspect-[4/5] lg:rounded-[2rem]">
               <Image
                 src={images.interior.src}
                 alt={images.interior.alt}
@@ -53,23 +53,21 @@ export function About() {
         <div className="lg:col-span-7 lg:pt-6">
           <Reveal>
             <p className="eyebrow">Our story</p>
-            <h2 className="mt-4 text-4xl font-medium sm:text-5xl">
+            <h2 className="mt-3 text-3xl font-medium sm:mt-4 sm:text-5xl">
               A neighbourhood saloon, <span className="italic text-gold">done with care.</span>
             </h2>
-            <p className="mt-6 max-w-xl text-[1.02rem] leading-relaxed">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]">
               Devdas Family Saloon is a friendly, no-rush space on Champadanga Road in Moktarpur,
-              where you get a great cut, a proper conversation and a price you can trust. Come
-              in for a quick trim before work, a relaxing facial, or a full groom or bridal look
-              for the big day.
+              where you get a great cut, a proper conversation and a price you can trust.
             </p>
           </Reveal>
 
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-10 sm:gap-4">
             {values.map((v, i) => (
-              <Reveal as="li" key={v.title} delay={i * 0.08} className="card p-6">
-                <v.icon className="h-5 w-5 text-gold" strokeWidth={1.75} aria-hidden />
-                <h3 className="mt-4 text-xl font-semibold">{v.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed">{v.body}</p>
+              <Reveal as="li" key={v.title} delay={i * 0.06} className="card p-3.5 sm:p-6">
+                <v.icon className="h-4 w-4 text-gold sm:h-5 sm:w-5" strokeWidth={1.75} aria-hidden />
+                <h3 className="mt-2.5 text-base font-semibold leading-tight sm:mt-4 sm:text-xl">{v.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed sm:mt-2 sm:text-sm">{v.body}</p>
               </Reveal>
             ))}
           </ul>

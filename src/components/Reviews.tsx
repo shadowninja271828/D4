@@ -63,20 +63,20 @@ export function Reviews() {
             </a>
           </div>
 
-          {/* Merged compact review cards */}
+          {/* Merged compact review cards — horizontal swipe on mobile, 3-col grid on desktop */}
           {reviews.length > 0 && (
             <motion.ul
               variants={stagger}
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-              className="relative mt-5 grid gap-3 border-t border-canvas/10 pt-5 md:grid-cols-3"
+              className="relative -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto border-t border-canvas/10 px-5 pt-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {reviews.map((r) => (
                 <motion.li
                   key={r.author}
                   variants={fadeUp}
-                  className="flex flex-col justify-between rounded-2xl border border-canvas/10 bg-canvas/[0.05] p-4"
+                  className="flex w-[78vw] max-w-xs shrink-0 snap-center flex-col justify-between rounded-2xl border border-canvas/10 bg-canvas/[0.05] p-4 md:w-auto md:max-w-none"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

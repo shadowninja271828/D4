@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { ChevronDown, Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { hours, salon, to12h, whatsappLink } from "@/data/salon";
 import { Reveal } from "@/components/motion";
 
@@ -31,43 +31,50 @@ function useToday() {
 
 export function Visit() {
   const today = useToday();
+  const [hoursOpen, setHoursOpen] = useState(false);
+
+  const todayHours = today ? hours[today.day] : null;
+  const todaySummary =
+    todayHours?.open && todayHours?.close
+      ? `${todayHours.day}: ${to12h(todayHours.open)} – ${to12h(todayHours.close)}`
+      : todayHours
+        ? `${todayHours.day}: Closed`
+        : "Wed – Mon, 9 AM – 9 PM · Closed Tue";
 
   return (
-    <section id="visit" className="bg-sand/70 py-20 sm:py-28">
+    <section id="visit" className="bg-sand/70 py-12 sm:py-24">
       <div className="container-x">
         <Reveal>
           <p className="eyebrow">Visit us</p>
-          <h2 className="mt-4 text-4xl font-medium sm:text-5xl">
+          <h2 className="mt-3 text-3xl font-medium sm:mt-4 sm:text-5xl">
             Find us on <span className="italic text-gold">Champadanga Road</span>
           </h2>
         </Reveal>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-12">
           {/* Info card */}
-          <Reveal delay={0.05} className="card flex flex-col p-6 sm:p-8 lg:col-span-5">
-            <div className="flex gap-4">
-              <MapPin className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden />
-              <address className="not-italic">
+          <Reveal delay={0.05} className="card flex flex-col p-5 sm:p-8 lg:col-span-5">
+            <div className="flex gap-3 sm:gap-4">
+              <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold sm:h-5 sm:w-5" aria-hidden />
+              <address className="text-sm not-italic sm:text-base">
                 <p className="font-semibold text-ink">{salon.name}</p>
                 <p className="mt-1 leading-relaxed">
-                  {salon.address.line1}
-                  <br />
-                  {salon.address.line2}
+                  {salon.address.line1}, {salon.address.line2}
                 </p>
-                <p className="mt-2 text-sm text-stone/80">
-                  {salon.address.landmark} · Plus code {salon.address.plusCode}
+                <p className="mt-1.5 text-xs text-stone/80 sm:text-sm">
+                  {salon.address.landmark} · {salon.address.plusCode}
                 </p>
               </address>
             </div>
 
-            <div className="mt-7 flex gap-4 border-t border-line pt-7">
-              <Clock className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden />
+            <div className="mt-5 flex gap-3 border-t border-line pt-5 sm:mt-7 sm:gap-4 sm:pt-7">
+              <Clock className="mt-1 h-4 w-4 shrink-0 text-gold sm:h-5 sm:w-5" aria-hidden />
               <div className="w-full">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold text-ink">Opening hours</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-ink sm:text-base">Opening hours</p>
                   {today && (
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         today.open ? "bg-emerald-900/8 text-emerald-800" : "bg-ink/5 text-stone"
                       }`}
                     >
@@ -76,8 +83,22 @@ export function Visit() {
                     </span>
                   )}
                 </div>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {/* Start the week on Monday for readability */}
+
+                {/* Mobile compact summary toggle */}
+                <button
+                  type="button"
+                  onClick={() => setHoursOpen((o) => !o)}
+                  aria-expanded={hoursOpen}
+                  className="mt-2 flex w-full cursor-pointer items-center justify-between rounded-xl bg-canvas px-3 py-2 text-xs font-medium text-ink sm:hidden"
+                >
+                  <span className="tabular-nums">{todaySummary}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-stone transition-transform ${hoursOpen ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </button>
+
+                <ul className={`mt-2.5 space-y-1 text-xs sm:mt-3 sm:block sm:space-y-1.5 sm:text-sm ${hoursOpen ? "block" : "hidden"}`}>
                   {[1, 2, 3, 4, 5, 6, 0].map((i) => {
                     const h = hours[i];
                     const isToday = today?.day === i;
@@ -97,8 +118,8 @@ export function Visit() {
               </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3">
-              <a href={salon.phoneHref} id="visit-call" className="btn-ghost flex-col gap-1! px-2! py-3 text-xs!">
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
+              <a href={salon.phoneHref} id="visit-call" className="btn-ghost min-h-11! flex-col gap-1! px-2! py-2.5 text-xs!">
                 <Phone className="h-4 w-4" /> Call
               </a>
               <a
@@ -106,7 +127,7 @@ export function Visit() {
                 target="_blank"
                 rel="noopener noreferrer"
                 id="visit-whatsapp"
-                className="btn-ghost flex-col gap-1! px-2! py-3 text-xs!"
+                className="btn-ghost min-h-11! flex-col gap-1! px-2! py-2.5 text-xs!"
               >
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </a>
@@ -115,7 +136,7 @@ export function Visit() {
                 target="_blank"
                 rel="noopener noreferrer"
                 id="visit-directions"
-                className="btn-primary flex-col gap-1! px-2! py-3 text-xs!"
+                className="btn-primary min-h-11! flex-col gap-1! px-2! py-2.5 text-xs!"
               >
                 <Navigation className="h-4 w-4" /> Directions
               </a>
@@ -127,7 +148,7 @@ export function Visit() {
             <iframe
               title={`Map showing ${salon.name}`}
               src={salon.links.mapEmbed}
-              className="h-[22rem] w-full grayscale-[35%] sepia-[12%] sm:h-[28rem] lg:h-full lg:min-h-[34rem]"
+              className="h-52 w-full grayscale-[35%] sepia-[12%] sm:h-[28rem] lg:h-full lg:min-h-[34rem]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
