@@ -361,7 +361,12 @@ export function BookingForm() {
 
     const url = whatsappLink(msg);
     setSentUrl(url);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent);
+    if (isInAppBrowser) {
+      window.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
   }
 
   const dateSummary = date ? shortDateLabel(date) : "";

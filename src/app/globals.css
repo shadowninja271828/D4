@@ -22,10 +22,14 @@
   html {
     scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-canvas text-stone font-sans antialiased;
+    overflow-x: clip;
+    touch-action: manipulation;
     /* very faint paper grain so large surfaces don't feel flat */
     background-image: radial-gradient(rgb(28 25 23 / 0.025) 1px, transparent 1px);
     background-size: 3px 3px;
@@ -90,6 +94,6 @@
   }
 
   .field {
-    @apply w-full rounded-2xl border border-line bg-canvas/60 px-4 py-3.5 text-[0.95rem] text-ink placeholder:text-stone/50 transition-colors outline-none focus:border-gold focus:bg-card;
+    @apply w-full rounded-2xl border border-line bg-canvas/60 px-4 py-3.5 text-base text-ink placeholder:text-stone/50 transition-colors outline-none focus:border-gold focus:bg-card;
   }
 }

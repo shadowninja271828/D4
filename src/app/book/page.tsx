@@ -7,9 +7,37 @@ import { BookingForm } from "@/components/BookingForm";
 import { Reveal } from "@/components/motion";
 import { salon } from "@/data/salon";
 
+const BOOK_TITLE = `Reserve your chair · ${salon.name}`;
+const BOOK_DESCRIPTION = `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Pick services, date and time, and confirm on WhatsApp in seconds.`;
+const OG_IMAGE =
+  "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&h=630&fit=crop&q=80&auto=format&fm=jpg";
+
 export const metadata: Metadata = {
   title: "Book an appointment",
-  description: `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Pick services, date and time, and confirm on WhatsApp in seconds.`,
+  description: BOOK_DESCRIPTION,
+  openGraph: {
+    title: BOOK_TITLE,
+    description: BOOK_DESCRIPTION,
+    url: "https://shadowninja271828.github.io/D4/book/",
+    siteName: salon.name,
+    type: "website",
+    locale: "en_IN",
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: BOOK_TITLE,
+        type: "image/jpeg",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: BOOK_TITLE,
+    description: BOOK_DESCRIPTION,
+    images: [OG_IMAGE],
+  },
 };
 
 export default function BookPage() {

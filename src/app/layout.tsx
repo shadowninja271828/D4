@@ -18,12 +18,20 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const SITE_URL = "https://shadowninja271828.github.io/D4";
+const OG_IMAGE =
+  "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&h=630&fit=crop&q=80&auto=format&fm=jpg";
+
+const DEFAULT_TITLE = `${salon.name} · Unisex Hair & Beauty Salon in Champadanga`;
+const DEFAULT_DESCRIPTION = `${salon.name} — haircuts, beard grooming, hair colour, facials and bridal makeup on Champadanga Road, Moktarpur, West Bengal. Rated ${salon.rating}★ on Google. Book on WhatsApp.`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
-    default: `${salon.name} · Unisex Hair & Beauty Salon in Champadanga`,
+    default: DEFAULT_TITLE,
     template: `%s · ${salon.name}`,
   },
-  description: `${salon.name} — haircuts, beard grooming, hair colour, facials and bridal makeup on Champadanga Road, Moktarpur, West Bengal. Rated ${salon.rating}★ on Google. Book on WhatsApp.`,
+  description: DEFAULT_DESCRIPTION,
   keywords: [
     "salon in Champadanga",
     "hair salon Champadanga",
@@ -32,11 +40,33 @@ export const metadata: Metadata = {
     "haircut Moktarpur",
     "bridal makeup Champadanga",
   ],
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
   openGraph: {
-    title: salon.name,
-    description: salon.tagline,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: `${SITE_URL}/`,
+    siteName: salon.name,
     type: "website",
     locale: "en_IN",
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: `${salon.name} — Crafted cuts for the whole family in Champadanga`,
+        type: "image/jpeg",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [OG_IMAGE],
   },
 };
 
@@ -44,6 +74,7 @@ export const viewport: Viewport = {
   themeColor: "#F8F6F2",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 const jsonLd = {
