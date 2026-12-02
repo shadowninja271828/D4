@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Clock, MapPin, Phone } from "lucide-react";
@@ -7,18 +6,18 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { BookingForm } from "@/components/BookingForm";
 import { Reveal } from "@/components/motion";
-import { images, salon } from "@/data/salon";
+import { salon } from "@/data/salon";
 
 export const metadata: Metadata = {
   title: "Book an appointment",
-  description: `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Choose a service, date and time, and confirm on WhatsApp in seconds.`,
+  description: `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Choose services, pick a date and time, and confirm on WhatsApp in seconds.`,
 };
 
 export default function BookPage() {
   return (
     <>
       <Header />
-      <main className="flex-1 pt-24 pb-16 sm:pt-32 sm:pb-24">
+      <main className="flex-1 pt-20 pb-14 sm:pt-28 sm:pb-20">
         <div className="container-x">
           <Link
             href="/"
@@ -27,38 +26,33 @@ export default function BookPage() {
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to home
           </Link>
 
-          <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Intro + side info */}
-            <aside className="lg:col-span-4">
+          <div className="mt-5 grid items-start gap-6 lg:grid-cols-12 lg:gap-10">
+            {/* Concise sticky left column */}
+            <aside className="lg:sticky lg:top-24 lg:col-span-4">
               <Reveal>
                 <p className="eyebrow">Appointments</p>
-                <h1 className="mt-4 text-[2.6rem] leading-[1.02] font-medium sm:text-5xl">
+                <h1 className="mt-3 text-[2.25rem] leading-[1.02] font-medium sm:text-5xl">
                   Reserve your <span className="italic text-gold">chair</span>
                 </h1>
-                <p className="mt-5 leading-relaxed">
-                  Choose a service and time. We&apos;ll confirm on WhatsApp, usually within a few
-                  minutes during opening hours.
+                <p className="mt-3 text-[0.95rem] leading-relaxed">
+                  Pick your services and slot — confirm directly on WhatsApp in seconds.
                 </p>
               </Reveal>
 
-              <Reveal delay={0.1} className="mt-8 hidden overflow-hidden rounded-3xl lg:block">
-                <div className="relative aspect-[4/3]">
-                  <Image src={images.tools.src} alt={images.tools.alt} fill sizes="30vw" className="object-cover" />
-                </div>
-              </Reveal>
-
-              <Reveal delay={0.15} className="mt-8 space-y-4 text-sm">
-                <p className="flex gap-3">
+              {/* Compact salon info card */}
+              <Reveal delay={0.08} className="card mt-5 space-y-3 p-4 text-xs sm:p-5 sm:text-sm">
+                <p className="flex gap-2.5">
                   <MapPin className="h-4 w-4 shrink-0 translate-y-0.5 text-gold" aria-hidden />
                   <span>
-                    {salon.address.line1}, {salon.address.line2}
+                    <strong className="font-semibold text-ink">{salon.address.line1}</strong>,{" "}
+                    {salon.address.line2}
                   </span>
                 </p>
-                <p className="flex gap-3">
+                <p className="flex gap-2.5">
                   <Clock className="h-4 w-4 shrink-0 translate-y-0.5 text-gold" aria-hidden />
-                  <span>Wed – Mon, 9 AM – 9 PM (Sunday from 8 AM) · Closed Tuesday</span>
+                  <span>Wed – Mon, 9 AM – 9 PM (Sun 8 AM) · Closed Tuesday</span>
                 </p>
-                <p className="flex gap-3">
+                <p className="flex gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 translate-y-0.5 text-gold" aria-hidden />
                   <a href={salon.phoneHref} className="font-semibold text-ink hover:underline">
                     {salon.phoneDisplay}
@@ -67,9 +61,9 @@ export default function BookPage() {
               </Reveal>
             </aside>
 
-            {/* Form */}
+            {/* Compact 3-step interactive booking card */}
             <div className="min-w-0 lg:col-span-8">
-              <Suspense fallback={<div className="card h-[40rem] animate-pulse" />}>
+              <Suspense fallback={<div className="card h-[32rem] animate-pulse" />}>
                 <BookingForm />
               </Suspense>
             </div>
