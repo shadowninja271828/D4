@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -191,6 +191,8 @@ export function BookingForm() {
 
   const [step, setStep] = useState<StepId>(hasPreset ? 2 : 1);
   const [activeFilter, setActiveFilter] = useState("popular");
+  const [servicePage, setServicePage] = useState(0);
+  const pagerRef = useRef<HTMLDivElement>(null);
   const [selectedNames, setSelectedNames] = useState<string[]>(() => (hasPreset ? [preset] : []));
   const [monthOffset, setMonthOffset] = useState(0);
   const [pickedDate, setPickedDate] = useState("");
@@ -244,6 +246,30 @@ export function BookingForm() {
     const tab = FILTER_TABS.find((t) => t.id === activeFilter) ?? FILTER_TABS[0];
     return tab.names.map((n) => byName.get(n)).filter((s): s is ServiceItem => !!s);
   }, [activeFilter]);
+
+  const servicePages = useMemo(() => {
+    const size = 6;
+    const chunks: ServiceItem[][] = [];
+    for (let i = 0; i < filteredServices.length; i += size) {
+      chunks.push(filteredServices.slice(i, i + size));
+    }
+    return chunks;
+  }, [filteredServices]);
+
+  function switchFilter(id: string) {
+    setActiveFilter(id);
+    setServicePage(0);
+    pagerRef.current?.scrollTo({ left: 0, behavior: "instant" });
+  }
+
+  function goToServicePage(idx: number) {
+    const clamped = Math.max(0, Math.min(servicePages.length - 1, idx));
+    setServicePage(clamped);
+    const el = pagerRef.current;
+    if (el) {
+      el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
+    }
+  }
 
   const calendar = useMemo(() => {
     if (!now) return null;
@@ -518,7 +544,7 @@ export function BookingForm() {
                             type="button"
                             role="tab"
                             aria-selected={active}
-                            onClick={() => setActiveFilter(tab.id)}
+                            onClick={() => switchFilter(tab.id)}
                             className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                               active
                                 ? "border-espresso bg-espresso text-canvas"
@@ -531,63 +557,120 @@ export function BookingForm() {
                       })}
                     </div>
 
-                    {/* 2-col visual service cards (even on mobile!) */}
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-2.5">
-                      {filteredServices.map((s) => {
-                        const selected = selectedNames.includes(s.name);
-                        return (
-                          <button
-                            key={s.name}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() => toggleService(s.name)}
-                            className={`group relative flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 sm:p-3.5 ${
-                              selected
-                                ? "border-espresso bg-espresso text-canvas shadow-soft"
-                                : "border-line bg-canvas/50 text-ink hover:border-ink/30 hover:bg-card"
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="line-clamp-2 text-xs leading-snug font-semibold sm:text-sm">
-                                {s.name}
-                              </p>
-                              <span
-                                aria-hidden
-                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    {/* Fixed-height swipeable 2x3 service pages (box never grows taller) */}
+                    <div
+                      ref={pagerRef}
+                      onScroll={(e) => {
+                        const el = e.currentTarget;
+                        if (el.clientWidth > 0) {
+                          const next = Math.round(el.scrollLeft / el.clientWidth);
+                          if (next !== servicePage) setServicePage(next);
+                        }
+                      }}
+                      className="mt-3 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {servicePages.map((pageItems, pIdx) => (
+                        <div
+                          key={`${activeFilter}-p${pIdx}`}
+                          className="grid w-full shrink-0 snap-center grid-cols-2 grid-rows-3 gap-2 sm:gap-2.5"
+                        >
+                          {pageItems.map((s) => {
+                            const selected = selectedNames.includes(s.name);
+                            return (
+                              <button
+                                key={s.name}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => toggleService(s.name)}
+                                className={`group relative flex min-h-[5.3rem] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 sm:min-h-[5.75rem] sm:p-3.5 ${
                                   selected
-                                    ? "border-gold bg-gold text-espresso"
-                                    : "border-line bg-card text-transparent group-hover:border-ink/30"
+                                    ? "border-espresso bg-espresso text-canvas shadow-soft"
+                                    : "border-line bg-canvas/50 text-ink hover:border-ink/30 hover:bg-card"
                                 }`}
                               >
-                                <Check className="h-3 w-3" strokeWidth={2.75} />
-                              </span>
-                            </div>
+                                <div className="flex items-start justify-between gap-2">
+                                  <p className="line-clamp-2 text-xs leading-snug font-semibold sm:text-sm">
+                                    {s.name}
+                                  </p>
+                                  <span
+                                    aria-hidden
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                                      selected
+                                        ? "border-gold bg-gold text-espresso"
+                                        : "border-line bg-card text-transparent group-hover:border-ink/30"
+                                    }`}
+                                  >
+                                    <Check className="h-3 w-3" strokeWidth={2.75} />
+                                  </span>
+                                </div>
 
-                            <div className="mt-2.5 flex items-baseline justify-between gap-1.5">
-                              <span
-                                className={`truncate text-[0.68rem] ${
-                                  selected ? "text-canvas/75" : "text-stone/80"
-                                }`}
-                              >
-                                {s.duration ?? s.note ?? ""}
-                              </span>
-                              <span className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">
-                                {s.from ? "from " : ""}
-                                {formatINR(s.price)}
-                              </span>
-                            </div>
-                          </button>
-                        );
-                      })}
+                                <div className="mt-2 flex items-baseline justify-between gap-1.5">
+                                  <span
+                                    className={`truncate text-[0.68rem] ${
+                                      selected ? "text-canvas/75" : "text-stone/80"
+                                    }`}
+                                  >
+                                    {s.duration ?? s.note ?? ""}
+                                  </span>
+                                  <span className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">
+                                    {s.from ? "from " : ""}
+                                    {formatINR(s.price)}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))}
                     </div>
 
-                    {/* Selected chips strip (only when 1+ selected) */}
+                    {/* Phone-style swipe dots (shown whenever a category has > 6 options) */}
+                    {servicePages.length > 1 && (
+                      <div className="mt-3 flex items-center justify-center gap-2.5">
+                        <button
+                          type="button"
+                          aria-label="Previous services page"
+                          disabled={servicePage === 0}
+                          onClick={() => goToServicePage(servicePage - 1)}
+                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <div className="flex items-center gap-1.5" role="tablist" aria-label="Service pages">
+                          {servicePages.map((_, idx) => (
+                            <button
+                              key={idx}
+                              id={`service-dot-${idx}`}
+                              type="button"
+                              role="tab"
+                              aria-selected={servicePage === idx}
+                              aria-label={`Page ${idx + 1} of ${servicePages.length}`}
+                              onClick={() => goToServicePage(idx)}
+                              className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 ${
+                                servicePage === idx ? "w-5 bg-espresso" : "w-1.5 bg-line hover:bg-stone/50"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          aria-label="Next services page"
+                          disabled={servicePage === servicePages.length - 1}
+                          onClick={() => goToServicePage(servicePage + 1)}
+                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Single-row horizontally scrollable selected chips strip */}
                     {selectedServices.length > 0 && (
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {selectedServices.map((s) => (
                           <span
                             key={s.name}
-                            className="inline-flex items-center gap-1 rounded-full border border-line bg-sand/70 py-1 pr-2 pl-2.5 text-[0.72rem] font-medium text-ink"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-sand/70 py-1 pr-2 pl-2.5 text-[0.72rem] font-medium text-ink"
                           >
                             {s.name}
                             <button
@@ -601,7 +684,7 @@ export function BookingForm() {
                           </span>
                         ))}
                         {totalMinutes > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[0.72rem] font-semibold text-ink tabular-nums">
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[0.72rem] font-semibold text-ink tabular-nums">
                             <Clock className="h-3 w-3 text-gold" aria-hidden /> ~{formatDuration(totalMinutes)}
                           </span>
                         )}
