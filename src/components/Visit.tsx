@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { hours, salon, to12h, whatsappLink } from "@/data/salon";
 import { Reveal } from "@/components/motion";
@@ -29,72 +29,85 @@ function useToday() {
   return state;
 }
 
-const noopSubscribe = () => () => {};
-const getIsIAB = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent);
-const getServerIAB = () => false;
-
 function MapCard() {
-  const isInAppBrowser = useSyncExternalStore(noopSubscribe, getIsIAB, getServerIAB);
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [showEmbed, setShowEmbed] = useState(false);
+  const [embedError, setEmbedError] = useState(false);
 
-  // If the iframe hasn't loaded within 6s (e.g. blocked by an in-app browser or ad-blocker), fall back cleanly.
-  useEffect(() => {
-    if (isInAppBrowser || loaded || failed) return;
-    const t = window.setTimeout(() => setFailed(true), 6000);
-    return () => window.clearTimeout(t);
-  }, [isInAppBrowser, loaded, failed]);
-
-  const showStaticFallback = isInAppBrowser || failed;
-
-  if (showStaticFallback) {
+  if (showEmbed && !embedError) {
     return (
-      <div className="relative flex h-56 flex-col items-center justify-center overflow-hidden bg-sand/90 p-6 text-center sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
-        {/* Subtle decorative road/grid lines */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #b48a5a33 1px, transparent 1px), linear-gradient(to bottom, #b48a5a33 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
+      <div className="relative h-64 sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
+        <iframe
+          title={`Interactive map showing ${salon.name}`}
+          src={salon.links.mapEmbed}
+          onError={() => setEmbedError(true)}
+          className="h-full w-full grayscale-[25%] sepia-[10%]"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
         />
-        <div className="relative flex max-w-sm flex-col items-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-espresso text-gold shadow-soft">
-            <MapPin className="h-5 w-5" aria-hidden />
-          </span>
-          <p className="mt-3 font-display text-2xl font-medium text-ink">{salon.name}</p>
-          <p className="mt-1 text-xs leading-relaxed text-stone sm:text-sm">
-            {salon.address.line1}, {salon.address.line2}
-          </p>
-          <p className="mt-1 text-[0.7rem] text-stone/80">
-            {salon.address.landmark} · {salon.address.plusCode}
-          </p>
-          <a
-            href={salon.links.directions}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary mt-4 min-h-10! px-5! text-xs!"
+        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowEmbed(false)}
+            className="cursor-pointer rounded-full border border-line bg-card/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-soft backdrop-blur-sm transition-colors hover:bg-card"
           >
-            Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+            Close map
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <iframe
-      title={`Map showing ${salon.name}`}
-      src={salon.links.mapEmbed}
-      onLoad={() => setLoaded(true)}
-      onError={() => setFailed(true)}
-      className="h-52 w-full grayscale-[35%] sepia-[12%] sm:h-[28rem] lg:h-full lg:min-h-[34rem]"
-      loading="lazy"
-      referrerPolicy="no-referrer-when-downgrade"
-      allowFullScreen
-    />
+    <div className="relative flex h-60 flex-col items-center justify-center overflow-hidden bg-sand/90 p-6 text-center sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
+      {/* Subtle decorative road/grid lines */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, #b48a5a33 1px, transparent 1px), linear-gradient(to bottom, #b48a5a33 1px, transparent 1px)",
+          backgroundSize: "36px 36px",
+        }}
+      />
+      <div className="relative flex max-w-sm flex-col items-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-espresso text-gold shadow-soft">
+          <MapPin className="h-5 w-5" aria-hidden />
+        </span>
+        <p className="mt-3 font-display text-2xl font-medium text-ink">{salon.name}</p>
+        <p className="mt-1 text-xs leading-relaxed text-stone sm:text-sm">
+          {salon.address.line1}, {salon.address.line2}
+        </p>
+        <p className="mt-1 text-[0.7rem] text-stone/80">
+          {salon.address.landmark} · {salon.address.plusCode}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href={salon.links.directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary min-h-10! px-5! text-xs!"
+          >
+            Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+          <button
+            type="button"
+            id="load-inline-map"
+            onClick={() => {
+              setEmbedError(false);
+              setShowEmbed(true);
+            }}
+            className="btn-ghost min-h-10! px-4! text-xs!"
+          >
+            <MapPin className="h-3.5 w-3.5 text-gold" /> Load map here
+          </button>
+        </div>
+        {embedError && (
+          <p className="mt-2.5 text-[0.7rem] text-stone/80">
+            Embedded map is blocked in this browser — use &ldquo;Open in Google Maps&rdquo; above.
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
