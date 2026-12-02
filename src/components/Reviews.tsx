@@ -19,7 +19,7 @@ export function Reviews() {
   const half = salon.rating - full >= 0.5;
 
   return (
-    <section id="reviews" className="pb-14 sm:pb-20">
+    <section id="reviews" className="pb-10 sm:pb-20">
       <div className="container-x">
         <Reveal className="relative overflow-hidden rounded-[2rem] bg-espresso p-5 sm:p-8">
           {/* soft warm glow for depth */}

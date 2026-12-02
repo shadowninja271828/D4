@@ -84,7 +84,7 @@ export function ScrollTracker() {
       aria-label="Page section tracker"
       aria-hidden={!visible}
       id="scroll-tracker"
-      className={`fixed top-[4.4rem] left-1/2 z-30 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 transition-opacity duration-200 ease-out md:top-auto md:bottom-5 md:z-40 ${
+      className={`fixed bottom-5 left-1/2 z-40 hidden -translate-x-1/2 transition-opacity duration-200 ease-out md:block ${
         visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
     >

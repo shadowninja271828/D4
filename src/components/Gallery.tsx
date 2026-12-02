@@ -27,7 +27,7 @@ export function Gallery() {
   const next = () => setIndex((i) => (i + 1) % photos.length);
 
   return (
-    <section id="gallery" className="py-12 sm:py-24">
+    <section id="gallery" className="py-10 sm:py-24">
       <div className="container-x">
         <Reveal className="text-center">
           <p className="eyebrow justify-center">Lookbook</p>

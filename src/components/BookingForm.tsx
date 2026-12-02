@@ -184,16 +184,39 @@ const getServerNow = () => null;
 
 export function BookingForm() {
   const params = useSearchParams();
-  const preset = params.get("service") ?? "";
-  const hasPreset = byName.has(preset);
+  const initialSelected = useMemo(() => {
+    const multi = params.get("services");
+    if (multi) {
+      const valid = multi
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => byName.has(s));
+      if (valid.length > 0) return [...new Set(valid)];
+    }
+    const single = params.get("service") ?? "";
+    if (byName.has(single)) return [single];
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.sessionStorage.getItem("devdas_selected_services");
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((s): s is string => typeof s === "string" && byName.has(s));
+          if (valid.length > 0) return [...new Set(valid)];
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return [];
+  }, [params]);
 
   const now = useSyncExternalStore(noopSubscribe, getClientNow, getServerNow);
 
-  const [step, setStep] = useState<StepId>(hasPreset ? 2 : 1);
+  const [step, setStep] = useState<StepId>(initialSelected.length > 0 ? 2 : 1);
   const [activeFilter, setActiveFilter] = useState("popular");
   const [servicePage, setServicePage] = useState(0);
   const pagerRef = useRef<HTMLDivElement>(null);
-  const [selectedNames, setSelectedNames] = useState<string[]>(() => (hasPreset ? [preset] : []));
+  const [selectedNames, setSelectedNames] = useState<string[]>(initialSelected);
   const [monthOffset, setMonthOffset] = useState(0);
   const [pickedDate, setPickedDate] = useState("");
   const [pickedPeriod, setPickedPeriod] = useState<PeriodId | null>(null);

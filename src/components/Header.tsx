@@ -1,29 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
 import { salon } from "@/data/salon";
 import { ease } from "@/components/motion";
 
 const nav = [
-  { href: "/#services", label: "Services" },
-  { href: "/#about", label: "About" },
-  { href: "/#gallery", label: "Lookbook" },
-  { href: "/#visit", label: "Visit" },
-];
+  { id: "services", href: "/#services", label: "Services" },
+  { id: "about", href: "/#about", label: "About" },
+  { id: "gallery", href: "/#gallery", label: "Lookbook" },
+  { id: "visit", href: "/#visit", label: "Visit" },
+] as const;
+
+type SectionId = (typeof nav)[number]["id"];
 
 export function Header({ hideBook = false }: { hideBook?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const [showMobilePills, setShowMobilePills] = useState(false);
+  const [active, setActive] = useState<SectionId>("services");
   const [open, setOpen] = useState(false);
+  const lockedRef = useRef(false);
+  const unlockTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      setScrolled((prev) => {
+        const next = y > 12;
+        return prev === next ? prev : next;
+      });
+      if (!hideBook) {
+        setShowMobilePills((prev) => {
+          const next = y > 340;
+          return prev === next ? prev : next;
+        });
+        if (!lockedRef.current) {
+          const doc = document.documentElement;
+          if (window.innerHeight + y >= doc.scrollHeight - 80) {
+            setActive((prev) => (prev === "visit" ? prev : "visit"));
+          } else {
+            const trigger = window.innerHeight * 0.35;
+            let current: SectionId = "services";
+            for (const s of nav) {
+              const el = document.getElementById(s.id);
+              if (el && el.getBoundingClientRect().top <= trigger) current = s.id;
+            }
+            setActive((prev) => (prev === current ? prev : current));
+          }
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      if (unlockTimerRef.current) window.clearTimeout(unlockTimerRef.current);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [hideBook]);
 
   // Lock page scroll while the mobile menu is open.
   useEffect(() => {
@@ -33,22 +76,67 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
     };
   }, [open]);
 
+  function jumpToSection(id: SectionId) {
+    lockedRef.current = true;
+    if (unlockTimerRef.current) window.clearTimeout(unlockTimerRef.current);
+    unlockTimerRef.current = window.setTimeout(() => {
+      lockedRef.current = false;
+    }, 750);
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const mobileCompactNav = showMobilePills && !open && !hideBook;
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled || open
-          ? "border-b border-line/80 bg-canvas/85 backdrop-blur-xl"
+          ? "border-b border-line/80 bg-canvas/92 backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       }`}
     >
-      <div className="container-x flex h-16 items-center justify-between sm:h-20">
-        <Link href="/" id="nav-logo" className="group flex flex-col leading-none" onClick={() => setOpen(false)}>
-          <span className="font-display text-[1.45rem] font-semibold tracking-tight text-ink sm:text-2xl">
+      <div className="container-x flex h-14 items-center justify-between gap-2 sm:h-20">
+        {/* Brand logo (hidden on mobile when scrolled into sections so pills fit in ONE single bar) */}
+        <Link
+          href="/"
+          id="nav-logo"
+          className={`group flex flex-col leading-none ${mobileCompactNav ? "hidden md:flex" : "flex"}`}
+          onClick={() => setOpen(false)}
+        >
+          <span className="font-display text-[1.35rem] font-semibold tracking-tight text-ink sm:text-2xl">
             Devdas
             <span className="ml-1.5 font-normal italic text-gold">Family Saloon</span>
           </span>
         </Link>
 
+        {/* Mobile single-bar section pills on scroll (replaces stacked double-header) */}
+        {mobileCompactNav && (
+          <nav
+            aria-label="Page sections"
+            id="mobile-scroll-pills"
+            className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+          >
+            {nav.map((n) => {
+              const isActive = active === n.id;
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => jumpToSection(n.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[0.72rem] font-semibold tracking-wide transition-colors duration-150 ${
+                    isActive ? "bg-espresso text-canvas" : "text-stone hover:text-ink"
+                  }`}
+                >
+                  {n.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Desktop nav (unchanged) */}
         <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
           {nav.map((n) => (
             <Link
@@ -62,7 +150,7 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href={salon.phoneHref}
             id="nav-call"
@@ -83,7 +171,7 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card/70 text-ink md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/80 text-ink md:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -93,7 +181,7 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
                 exit={{ rotate: 90, opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -108,19 +196,19 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "100dvh", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.5, ease }}
+            transition={{ duration: 0.4, ease }}
             className="overflow-hidden md:hidden"
           >
             <motion.ul
               className="container-x flex flex-col gap-1 pt-6"
               initial="hidden"
               animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }}
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.08 } } }}
             >
               {nav.map((n) => (
                 <motion.li
                   key={n.href}
-                  variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
+                  variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
                   className="border-b border-line"
                 >
                   <Link
@@ -134,7 +222,7 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
                 </motion.li>
               ))}
               <motion.li
-                variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
+                variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
                 className={`mt-8 grid gap-3 ${hideBook ? "grid-cols-1" : "grid-cols-2"}`}
               >
                 <a href={salon.phoneHref} className="btn-ghost">

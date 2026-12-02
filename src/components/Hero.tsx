@@ -19,15 +19,15 @@ export function Hero() {
   };
 
   return (
-    <section ref={ref} className="relative overflow-hidden pt-20 pb-8 sm:pt-32 md:pb-24">
-      <div className="container-x grid items-center gap-7 md:grid-cols-12 md:gap-8">
+    <section ref={ref} className="relative overflow-hidden pt-16 pb-6 sm:pt-32 md:pb-24">
+      <div className="container-x grid items-center gap-5 sm:gap-7 md:grid-cols-12 md:gap-8">
         {/* Copy */}
         <div className="md:col-span-6 lg:col-span-5">
           <motion.p initial="hidden" animate="show" custom={0} variants={line} className="eyebrow">
             Unisex salon · Champadanga
           </motion.p>
 
-          <h1 className="mt-3.5 text-[2.5rem] leading-[0.98] font-medium sm:mt-5 sm:text-6xl lg:text-[4.6rem]">
+          <h1 className="mt-3 text-[2.35rem] leading-[0.98] font-medium sm:mt-5 sm:text-6xl lg:text-[4.6rem]">
             <motion.span initial="hidden" animate="show" custom={1} variants={line} className="block">
               Crafted cuts
             </motion.span>
@@ -44,7 +44,7 @@ export function Hero() {
             animate="show"
             custom={4}
             variants={line}
-            className="mt-4 max-w-md text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]"
+            className="mt-3 max-w-md text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]"
           >
             Sharp fades, soft layers, calm facials and wedding-day looks. Local, friendly
             and with honest prices, right on Champadanga Road.
@@ -55,14 +55,17 @@ export function Hero() {
             animate="show"
             custom={5}
             variants={line}
-            className="mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:gap-3"
+            className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-row sm:gap-3"
           >
-            <Link href="/book" id="hero-book" className="btn-primary group">
-              Book an appointment
+            <Link href="/book" id="hero-book" className="btn-primary group min-h-11! px-3.5! sm:min-h-12! sm:px-6!">
+              <span className="sm:hidden">Book now</span>
+              <span className="hidden sm:inline">Book an appointment</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
-            <a href={salon.phoneHref} id="hero-call" className="btn-ghost">
-              <Phone className="h-4 w-4" /> {salon.phoneDisplay}
+            <a href={salon.phoneHref} id="hero-call" className="btn-ghost min-h-11! px-3.5! sm:min-h-12! sm:px-6!">
+              <Phone className="h-4 w-4" />
+              <span className="sm:hidden">Call</span>
+              <span className="hidden sm:inline">{salon.phoneDisplay}</span>
             </a>
           </motion.div>
 
@@ -71,7 +74,7 @@ export function Hero() {
             animate="show"
             custom={6}
             variants={line}
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-xs sm:mt-9 sm:gap-x-6 sm:pt-6 sm:text-sm"
+            className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3.5 text-xs sm:mt-9 sm:gap-x-6 sm:pt-6 sm:text-sm"
           >
             <a
               href={salon.links.reviews}
@@ -104,7 +107,7 @@ export function Hero() {
             initial={{ opacity: 0, scale: 0.96, clipPath: "inset(8% 8% 8% 8% round 2rem)" }}
             animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 2rem)" }}
             transition={{ duration: 1.2, ease, delay: 0.1 }}
-            className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-lift sm:aspect-[5/5] sm:rounded-[2rem] lg:ml-10"
+            className="relative h-52 overflow-hidden rounded-[1.5rem] shadow-lift sm:h-auto sm:aspect-[5/5] sm:rounded-[2rem] lg:ml-10"
           >
             <motion.div style={{ y: imgY }} className="absolute -inset-y-[8%] inset-x-0">
               <Image

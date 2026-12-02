@@ -28,11 +28,11 @@ const values = [
 
 export function About() {
   return (
-    <section id="about" className="relative bg-sand/70 py-12 sm:py-24">
-      <div className="container-x grid gap-8 lg:grid-cols-12 lg:gap-16">
+    <section id="about" className="relative bg-sand/70 py-10 sm:py-24">
+      <div className="container-x grid gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-5">
           <div className="relative">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] shadow-lift lg:aspect-[4/5] lg:rounded-[2rem]">
+            <div className="relative h-40 overflow-hidden rounded-[1.5rem] shadow-lift sm:h-auto sm:aspect-[16/10] lg:aspect-[4/5] lg:rounded-[2rem]">
               <Image
                 src={images.interior.src}
                 alt={images.interior.alt}

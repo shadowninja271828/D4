@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown, Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import { hours, salon, to12h, whatsappLink } from "@/data/salon";
 import { Reveal } from "@/components/motion";
 
@@ -29,6 +29,75 @@ function useToday() {
   return state;
 }
 
+const noopSubscribe = () => () => {};
+const getIsIAB = () => /FBAN|FBAV|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent);
+const getServerIAB = () => false;
+
+function MapCard() {
+  const isInAppBrowser = useSyncExternalStore(noopSubscribe, getIsIAB, getServerIAB);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // If the iframe hasn't loaded within 6s (e.g. blocked by an in-app browser or ad-blocker), fall back cleanly.
+  useEffect(() => {
+    if (isInAppBrowser || loaded || failed) return;
+    const t = window.setTimeout(() => setFailed(true), 6000);
+    return () => window.clearTimeout(t);
+  }, [isInAppBrowser, loaded, failed]);
+
+  const showStaticFallback = isInAppBrowser || failed;
+
+  if (showStaticFallback) {
+    return (
+      <div className="relative flex h-56 flex-col items-center justify-center overflow-hidden bg-sand/90 p-6 text-center sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
+        {/* Subtle decorative road/grid lines */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #b48a5a33 1px, transparent 1px), linear-gradient(to bottom, #b48a5a33 1px, transparent 1px)",
+            backgroundSize: "36px 36px",
+          }}
+        />
+        <div className="relative flex max-w-sm flex-col items-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-espresso text-gold shadow-soft">
+            <MapPin className="h-5 w-5" aria-hidden />
+          </span>
+          <p className="mt-3 font-display text-2xl font-medium text-ink">{salon.name}</p>
+          <p className="mt-1 text-xs leading-relaxed text-stone sm:text-sm">
+            {salon.address.line1}, {salon.address.line2}
+          </p>
+          <p className="mt-1 text-[0.7rem] text-stone/80">
+            {salon.address.landmark} · {salon.address.plusCode}
+          </p>
+          <a
+            href={salon.links.directions}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary mt-4 min-h-10! px-5! text-xs!"
+          >
+            Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      title={`Map showing ${salon.name}`}
+      src={salon.links.mapEmbed}
+      onLoad={() => setLoaded(true)}
+      onError={() => setFailed(true)}
+      className="h-52 w-full grayscale-[35%] sepia-[12%] sm:h-[28rem] lg:h-full lg:min-h-[34rem]"
+      loading="lazy"
+      referrerPolicy="no-referrer-when-downgrade"
+      allowFullScreen
+    />
+  );
+}
+
 export function Visit() {
   const today = useToday();
   const [hoursOpen, setHoursOpen] = useState(false);
@@ -42,7 +111,7 @@ export function Visit() {
         : "Wed – Mon, 9 AM – 9 PM · Closed Tue";
 
   return (
-    <section id="visit" className="bg-sand/70 py-12 sm:py-24">
+    <section id="visit" className="bg-sand/70 py-10 sm:py-24">
       <div className="container-x">
         <Reveal>
           <p className="eyebrow">Visit us</p>
@@ -51,7 +120,7 @@ export function Visit() {
           </h2>
         </Reveal>
 
-        <div className="mt-6 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-12">
+        <div className="mt-5 grid gap-4 sm:mt-10 sm:gap-6 lg:grid-cols-12">
           {/* Info card */}
           <Reveal delay={0.05} className="card flex flex-col p-5 sm:p-8 lg:col-span-5">
             <div className="flex gap-3 sm:gap-4">
@@ -143,16 +212,9 @@ export function Visit() {
             </div>
           </Reveal>
 
-          {/* Map */}
+          {/* Error-safe & Instagram/Facebook WebView-safe Map */}
           <Reveal delay={0.12} className="overflow-hidden rounded-3xl border border-line bg-card shadow-soft lg:col-span-7">
-            <iframe
-              title={`Map showing ${salon.name}`}
-              src={salon.links.mapEmbed}
-              className="h-52 w-full grayscale-[35%] sepia-[12%] sm:h-[28rem] lg:h-full lg:min-h-[34rem]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
+            <MapCard />
           </Reveal>
         </div>
       </div>
