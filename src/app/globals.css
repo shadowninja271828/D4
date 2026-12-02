@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* ── Warm Editorial Lookbook design tokens ───────────────────────────── */
+@theme {
+  --color-canvas: #f8f6f2; /* warm alabaster page background */
+  --color-card: #ffffff; /* elevated surfaces */
+  --color-line: #e6e0d6; /* warm hairline borders */
+  --color-ink: #1c1917; /* headings / primary text */
+  --color-stone: #57534e; /* body copy */
+  --color-espresso: #292524; /* primary buttons / active tabs */
+  --color-gold: #b48a5a; /* champagne gold accents */
+  --color-sand: #efeae2; /* subtle tinted section */
+
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-bengali: var(--font-noto-bengali), var(--font-jakarta), sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 8px 24px -12px rgb(28 25 23 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.05), 0 20px 40px -20px rgb(28 25 23 / 0.25);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-canvas text-stone font-sans antialiased;
+    /* very faint paper grain so large surfaces don't feel flat */
+    background-image: radial-gradient(rgb(28 25 23 / 0.025) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-ink;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: #b48a5a33;
+    color: #1c1917;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-[0.7rem] font-semibold tracking-[0.28em] text-gold uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-gold/70;
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold tracking-wide transition-all duration-300 select-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-espresso text-canvas shadow-soft hover:-translate-y-0.5 hover:bg-ink hover:shadow-lift active:translate-y-0;
+  }
+  .btn-ghost {
+    @apply border border-line bg-card/70 text-ink backdrop-blur hover:border-ink/30 hover:bg-card;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-card shadow-soft;
+  }
+
+  .price {
+    @apply font-sans font-semibold text-ink tabular-nums;
+  }
+
+  .field {
+    @apply w-full rounded-2xl border border-line bg-canvas/60 px-4 py-3.5 text-[0.95rem] text-ink placeholder:text-stone/50 transition-colors outline-none focus:border-gold focus:bg-card;
+  }
+}
