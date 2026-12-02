@@ -150,6 +150,39 @@ export const categories: ServiceCategory[] = [
   },
 ];
 
+export type Review = {
+  author: string;
+  rating: number;
+  date: string;
+  service: string;
+  text: string;
+};
+
+/** ✏️ Sample Google reviews — replace with real customer reviews when ready. */
+export const reviews: Review[] = [
+  {
+    author: "Subhajit Mondal",
+    rating: 5,
+    date: "2 months ago",
+    service: "Haircut & beard",
+    text: "Very neat fade and beard line-up without rushing. Clean towels, polite behaviour, and very reasonable rates compared to nearby salons.",
+  },
+  {
+    author: "Ananya Chatterjee",
+    rating: 5,
+    date: "3 months ago",
+    service: "Hair spa & facial",
+    text: "Went for a hair spa and fruit facial before a family function. Calm atmosphere, genuine products, and they actually listen to what you want.",
+  },
+  {
+    author: "Rakesh Jana",
+    rating: 4,
+    date: "5 months ago",
+    service: "Family visit",
+    text: "Brought my son for his haircut and got mine done too. Patient with kids and easy to reach right on Champadanga Road. Booking on WhatsApp saves waiting time.",
+  },
+];
+
 /** Formats a price in Indian Rupees with Indian digit grouping (₹1,499). */
 export function formatINR(n: number) {
   return `₹${n.toLocaleString("en-IN")}`;
