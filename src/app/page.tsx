@@ -7,6 +7,7 @@ import { Reviews } from "@/components/Reviews";
 import { Visit } from "@/components/Visit";
 import { Footer } from "@/components/Footer";
 import { MobileCTA } from "@/components/MobileCTA";
+import { ScrollTracker } from "@/components/ScrollTracker";
 
 export default function Home() {
   return (
@@ -21,6 +22,7 @@ export default function Home() {
         <Visit />
       </main>
       <Footer />
+      <ScrollTracker />
       <MobileCTA />
     </>
   );
