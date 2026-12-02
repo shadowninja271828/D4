@@ -47,7 +47,6 @@ export function Header() {
             Devdas
             <span className="ml-1.5 font-normal italic text-gold">Family Saloon</span>
           </span>
-          <span className="mt-1 font-bengali text-[0.68rem] tracking-wide text-stone/80">{salon.nameBn}</span>
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">

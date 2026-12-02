@@ -9,7 +9,6 @@ export function Footer() {
           <p className="font-display text-3xl text-ink">
             Devdas <span className="italic text-gold">Family Saloon</span>
           </p>
-          <p className="mt-1 font-bengali text-sm">{salon.nameBn}</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">{salon.tagline}</p>
         </div>
         <div className="text-sm">

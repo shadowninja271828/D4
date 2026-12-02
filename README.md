@@ -1,6 +1,6 @@
 # Devdas Family Saloon Website
 
-Mobile-first editorial brochure and WhatsApp appointment booking site for **Devdas Family Saloon** (`দেবদাস ফ্যামিলি সেলুন`), Champadanga, West Bengal.
+Mobile-first editorial brochure and WhatsApp appointment booking site for **Devdas Family Saloon**, Champadanga, West Bengal.
 
 ## Stack
 - **Next.js (App Router)** with `output: "export"` (fully static build in `out/`)

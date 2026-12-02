@@ -3,7 +3,7 @@
  *  SINGLE SOURCE OF TRUTH for all salon information shown on the site.
  *
  *  ✅ VERIFIED (from the salon's Google Maps listing):
- *     name, nameBn, rating, reviewCount, address, plusCode, phone, geo.
+ *     name, rating, reviewCount, address, plusCode, phone, geo.
  *
  *  ✏️  PLACEHOLDER (generated — please confirm with the owner and edit):
  *     tagline, whatsapp, hours, offDay, services & prices, instagram.
@@ -33,7 +33,6 @@ export const salon = {
   // ✅ verified
   name: "Devdas Family Saloon",
   shortName: "Devdas",
-  nameBn: "দেবদাস ফ্যামিলি সেলুন",
   rating: 4.5,
   reviewCount: 8,
   phoneDisplay: "+91 95642 91671",
