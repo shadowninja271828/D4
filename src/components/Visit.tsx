@@ -35,7 +35,7 @@ function MapCard() {
 
   if (showEmbed && !embedError) {
     return (
-      <div className="relative h-64 sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
+      <div className="relative h-80 sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
         <iframe
           title={`Interactive map showing ${salon.name}`}
           src={salon.links.mapEmbed}
@@ -58,7 +58,7 @@ function MapCard() {
   }
 
   return (
-    <div className="relative flex h-60 flex-col items-center justify-center overflow-hidden bg-sand/90 p-6 text-center sm:h-[28rem] lg:h-full lg:min-h-[34rem]">
+    <div className="relative flex min-h-[20rem] flex-col items-center justify-center overflow-hidden bg-sand/90 px-5 py-8 text-center sm:min-h-[28rem] sm:p-8 lg:h-full lg:min-h-[34rem]">
       {/* Subtle decorative road/grid lines */}
       <div
         aria-hidden
@@ -69,23 +69,23 @@ function MapCard() {
           backgroundSize: "36px 36px",
         }}
       />
-      <div className="relative flex max-w-sm flex-col items-center">
+      <div className="relative flex w-full max-w-sm flex-col items-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-espresso text-gold shadow-soft">
           <MapPin className="h-5 w-5" aria-hidden />
         </span>
         <p className="mt-3 font-display text-2xl font-medium text-ink">{salon.name}</p>
-        <p className="mt-1 text-xs leading-relaxed text-stone sm:text-sm">
+        <p className="mt-1.5 text-xs leading-relaxed text-stone sm:text-sm">
           {salon.address.line1}, {salon.address.line2}
         </p>
-        <p className="mt-1 text-[0.7rem] text-stone/80">
+        <p className="mt-1 text-[0.7rem] leading-relaxed text-stone/80">
           {salon.address.landmark} · {salon.address.plusCode}
         </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
           <a
             href={salon.links.directions}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary min-h-10! px-5! text-xs!"
+            className="btn-primary min-h-11! w-full max-w-[16rem] px-5! text-xs! sm:min-h-10! sm:w-auto sm:max-w-none"
           >
             Open in Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
@@ -96,7 +96,7 @@ function MapCard() {
               setEmbedError(false);
               setShowEmbed(true);
             }}
-            className="btn-ghost min-h-10! px-4! text-xs!"
+            className="btn-ghost min-h-11! w-full max-w-[16rem] px-4! text-xs! sm:min-h-10! sm:w-auto sm:max-w-none"
           >
             <MapPin className="h-3.5 w-3.5 text-gold" /> Load map here
           </button>
