@@ -70,7 +70,7 @@ export function Services() {
             <div
               role="tablist"
               aria-label="Service categories"
-              className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+              className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1.5 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {categories.map((c) => {
                 const isActive = c.id === active;

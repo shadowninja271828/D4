@@ -550,7 +550,7 @@ export function BookingForm() {
                     <div
                       role="tablist"
                       aria-label="Service categories"
-                      className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+                      className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
                     >
                       {FILTER_TABS.map((tab) => {
                         const active = tab.id === activeFilter;
