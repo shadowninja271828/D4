@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 export default function BookPage() {
   return (
     <>
-      <Header />
+      <Header hideBook />
       <main className="flex-1 pt-20 pb-8 sm:pt-24 sm:pb-12">
         <div className="container-x">
           {/* Top bar: back link + compact mobile rating/call */}

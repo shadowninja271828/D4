@@ -14,7 +14,7 @@ const nav = [
   { href: "/#visit", label: "Visit" },
 ];
 
-export function Header() {
+export function Header({ hideBook = false }: { hideBook?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -71,9 +71,11 @@ export function Header() {
           >
             <Phone className="h-4 w-4" />
           </a>
-          <Link href="/book" id="nav-book" className="btn-primary hidden min-h-11! px-5! sm:inline-flex">
-            Book a visit
-          </Link>
+          {!hideBook && (
+            <Link href="/book" id="nav-book" className="btn-primary hidden min-h-11! px-5! sm:inline-flex">
+              Book a visit
+            </Link>
+          )}
           <button
             type="button"
             id="nav-menu-toggle"
@@ -133,14 +135,16 @@ export function Header() {
               ))}
               <motion.li
                 variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
-                className="mt-8 grid grid-cols-2 gap-3"
+                className={`mt-8 grid gap-3 ${hideBook ? "grid-cols-1" : "grid-cols-2"}`}
               >
                 <a href={salon.phoneHref} className="btn-ghost">
                   <Phone className="h-4 w-4" /> Call
                 </a>
-                <Link href="/book" onClick={() => setOpen(false)} className="btn-primary">
-                  Book a visit
-                </Link>
+                {!hideBook && (
+                  <Link href="/book" onClick={() => setOpen(false)} className="btn-primary">
+                    Book a visit
+                  </Link>
+                )}
               </motion.li>
             </motion.ul>
           </motion.nav>
