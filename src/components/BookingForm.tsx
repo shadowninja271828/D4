@@ -1018,6 +1018,14 @@ export function BookingForm() {
                         </div>
                       )}
                     </div>
+
+                    <p className="flex items-start gap-2 rounded-xl border border-gold/25 bg-gold/[0.06] px-3 py-2 text-[0.72rem] leading-relaxed text-stone">
+                      <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" aria-hidden />
+                      <span>
+                        Slots are held for 10 minutes past your appointment time, after which walk-in guests
+                        may be seated.
+                      </span>
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
