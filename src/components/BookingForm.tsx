@@ -2,26 +2,29 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   CalendarDays,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleCheck,
   Clock,
   MessageCircle,
+  Moon,
   Phone,
   Plus,
   Sparkles,
+  Sun,
+  Sunset,
   X,
 } from "lucide-react";
 import { categories, formatINR, hours, OFF_DAY_INDEX, salon, to12h, whatsappLink, type Service } from "@/data/salon";
 import { ease } from "@/components/motion";
 
-/* ── Helpers ───────────────────────────────────────────────────────────── */
+/* ── Types & Helpers ───────────────────────────────────────────────────── */
 
 type ServiceItem = Service & { category: string; minutes: number };
 type StepId = 1 | 2 | 3;
@@ -48,10 +51,7 @@ function formatDuration(totalMins: number): string {
 }
 
 function toISODate(d: Date) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function parseISODate(iso: string) {
@@ -60,8 +60,7 @@ function parseISODate(iso: string) {
 }
 
 function shortDateLabel(iso: string) {
-  const d = parseISODate(iso);
-  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return parseISODate(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 }
 
 function buildSlotsForDate(iso: string, now: Date): string[] {
@@ -98,6 +97,27 @@ function findFirstAvailableISO(now: Date): string {
   return toISODate(now);
 }
 
+function buildQuickDates(now: Date): { label: string; iso: string }[] {
+  const items: { label: string; iso: string }[] = [];
+  const seen = new Set<string>();
+  const add = (label: string, d: Date) => {
+    const iso = toISODate(d);
+    if (seen.has(iso) || buildSlotsForDate(iso, now).length === 0) return;
+    seen.add(iso);
+    items.push({ label, iso });
+  };
+  add("Today", new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  add("Tomorrow", new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  // Next open day if Today or Tomorrow was Tuesday/full, plus next Sunday
+  for (let i = 2; i <= 7 && items.length < 3; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (d.getDay() === 0 || d.getDay() === 6 || items.length < 2) {
+      add(d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }), d);
+    }
+  }
+  return items;
+}
+
 const allServices: ServiceItem[] = categories.flatMap((c) =>
   c.services.map((s) => ({ ...s, category: c.label, minutes: parseMinutes(s.duration) }))
 );
@@ -107,14 +127,7 @@ const FILTER_TABS: { id: string; label: string; names: string[] }[] = [
   {
     id: "popular",
     label: "Popular",
-    names: [
-      "Haircut",
-      "Haircut + beard combo",
-      "Beard trim & shape",
-      "Haircut & styling",
-      "Hair spa",
-      "Fruit facial",
-    ],
+    names: ["Haircut", "Haircut + beard combo", "Beard trim & shape", "Haircut & styling", "Hair spa", "Fruit facial"],
   },
   {
     id: "hair",
@@ -133,50 +146,39 @@ const FILTER_TABS: { id: string; label: string; names: string[] }[] = [
   },
   {
     id: "beard",
-    label: "Beard & Grooming",
-    names: [
-      "Beard trim & shape",
-      "Clean shave",
-      "Haircut + beard combo",
-      "Head massage (oil)",
-      "De-tan face pack",
-    ],
+    label: "Beard",
+    names: ["Beard trim & shape", "Clean shave", "Haircut + beard combo", "Head massage (oil)", "De-tan face pack"],
   },
   {
     id: "skin",
-    label: "Skin & Facial",
-    names: [
-      "Clean-up",
-      "Fruit facial",
-      "Gold facial",
-      "Bleach (face)",
-      "Threading (eyebrows)",
-      "Waxing (full arms)",
-      "De-tan face pack",
-    ],
+    label: "Skin",
+    names: ["Clean-up", "Fruit facial", "Gold facial", "Bleach (face)", "Threading (eyebrows)", "Waxing (full arms)"],
   },
   {
     id: "bridal",
-    label: "Bridal / Packages",
+    label: "Bridal",
     names: ["Groom package", "Party makeup", "Bridal makeup", "Saree draping & hair-do"],
   },
 ];
 
-const PERIODS: { id: PeriodId; label: string; range: string }[] = [
-  { id: "morning", label: "Morning", range: "9:00 – 11:30" },
-  { id: "afternoon", label: "Afternoon", range: "12:00 – 4:30" },
-  { id: "evening", label: "Evening", range: "5:00 – 8:30" },
+const PERIODS: { id: PeriodId; label: string; icon: typeof Sun }[] = [
+  { id: "morning", label: "Morning", icon: Sun },
+  { id: "afternoon", label: "Afternoon", icon: Sunset },
+  { id: "evening", label: "Evening", icon: Moon },
+];
+
+const STEPS: { id: StepId; label: string }[] = [
+  { id: 1, label: "Services" },
+  { id: 2, label: "Date & Time" },
+  { id: 3, label: "Confirm" },
 ];
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
-/** Client-only clock (null during static export prerender). */
 let clientNow: Date | null = null;
 const noopSubscribe = () => () => {};
 const getClientNow = () => (clientNow ??= new Date());
 const getServerNow = () => null;
-
-type Errors = Partial<Record<"services" | "date" | "time" | "name", string>>;
 
 /* ── Component ─────────────────────────────────────────────────────────── */
 
@@ -187,7 +189,7 @@ export function BookingForm() {
 
   const now = useSyncExternalStore(noopSubscribe, getClientNow, getServerNow);
 
-  const [openStep, setOpenStep] = useState<StepId>(hasPreset ? 2 : 1);
+  const [step, setStep] = useState<StepId>(hasPreset ? 2 : 1);
   const [activeFilter, setActiveFilter] = useState("popular");
   const [selectedNames, setSelectedNames] = useState<string[]>(() => (hasPreset ? [preset] : []));
   const [monthOffset, setMonthOffset] = useState(0);
@@ -197,10 +199,10 @@ export function BookingForm() {
   const [name, setName] = useState("");
   const [showNotes, setShowNotes] = useState(false);
   const [notes, setNotes] = useState("");
-  const [errors, setErrors] = useState<Errors>({});
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sentUrl, setSentUrl] = useState<string | null>(null);
 
-  // Ensure navigating to /book from a scrolled home page always starts cleanly at the top.
+  // Snap cleanly to top on mount so coming from a scrolled home page never lands at the bottom.
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
@@ -208,9 +210,9 @@ export function BookingForm() {
   const todayISO = now ? toISODate(now) : "";
   const defaultDate = useMemo(() => (now ? findFirstAvailableISO(now) : ""), [now]);
   const date = pickedDate || defaultDate;
+  const quickDates = useMemo(() => (now ? buildQuickDates(now) : []), [now]);
 
   const allDaySlots = useMemo(() => (now && date ? buildSlotsForDate(date, now) : []), [now, date]);
-
   const slotsByPeriod = useMemo(() => {
     const grouped: Record<PeriodId, string[]> = { morning: [], afternoon: [], evening: [] };
     for (const s of allDaySlots) grouped[getPeriod(s)].push(s);
@@ -224,7 +226,6 @@ export function BookingForm() {
         ? "afternoon"
         : "evening";
 
-  // Keep user's chosen period if it has slots on the selected date; otherwise auto-default.
   const activePeriod: PeriodId =
     pickedPeriod && slotsByPeriod[pickedPeriod].length > 0 ? pickedPeriod : firstAvailablePeriod;
 
@@ -235,23 +236,15 @@ export function BookingForm() {
     () => selectedNames.map((n) => byName.get(n)).filter((s): s is ServiceItem => !!s),
     [selectedNames]
   );
-
-  const totalPrice = useMemo(
-    () => selectedServices.reduce((sum, s) => sum + s.price, 0),
-    [selectedServices]
-  );
+  const totalPrice = useMemo(() => selectedServices.reduce((s, item) => s + item.price, 0), [selectedServices]);
   const hasFromPrice = useMemo(() => selectedServices.some((s) => s.from), [selectedServices]);
-  const totalMinutes = useMemo(
-    () => selectedServices.reduce((sum, s) => sum + s.minutes, 0),
-    [selectedServices]
-  );
+  const totalMinutes = useMemo(() => selectedServices.reduce((s, item) => s + item.minutes, 0), [selectedServices]);
 
   const filteredServices = useMemo(() => {
     const tab = FILTER_TABS.find((t) => t.id === activeFilter) ?? FILTER_TABS[0];
     return tab.names.map((n) => byName.get(n)).filter((s): s is ServiceItem => !!s);
   }, [activeFilter]);
 
-  /* Calendar cells for currently viewed month */
   const calendar = useMemo(() => {
     if (!now) return null;
     const view = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
@@ -279,14 +272,7 @@ export function BookingForm() {
       const isTuesday = d.getDay() === OFF_DAY_INDEX;
       const isToday = iso === todayISO;
       const noSlots = !isPast && !isTuesday && buildSlotsForDate(iso, now).length === 0;
-      cells.push({
-        iso,
-        day,
-        isToday,
-        isTuesday,
-        disabled: isPast || isTuesday || noSlots,
-        noSlots,
-      });
+      cells.push({ iso, day, isToday, isTuesday, disabled: isPast || isTuesday || noSlots, noSlots });
     }
     return { monthLabel, cells };
   }, [now, monthOffset, todayISO]);
@@ -295,49 +281,65 @@ export function BookingForm() {
     setSelectedNames((prev) =>
       prev.includes(serviceName) ? prev.filter((n) => n !== serviceName) : [...prev, serviceName]
     );
-    setErrors((e) => ({ ...e, services: undefined }));
+    setErrorMsg(null);
   }
 
-  function handleSelectDate(iso: string) {
+  function selectDate(iso: string) {
     setPickedDate(iso);
     setPickedPeriod(null);
     setPickedTime("");
-    setErrors((e) => ({ ...e, date: undefined, time: undefined }));
+    setErrorMsg(null);
+    if (now) {
+      const target = parseISODate(iso);
+      const diff = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+      if (diff >= 0 && diff <= MAX_MONTHS_AHEAD) setMonthOffset(diff);
+    }
   }
 
-  function handleSelectTime(slot: string) {
-    setPickedTime(slot);
-    setErrors((e) => ({ ...e, time: undefined }));
-    setOpenStep(3);
+  function goToStep(target: StepId) {
+    setErrorMsg(null);
+    if (target > 1 && selectedServices.length === 0) {
+      setErrorMsg("Tap at least one service to continue.");
+      setStep(1);
+      return;
+    }
+    if (target > 2 && (!date || !time)) {
+      setErrorMsg("Pick a time slot to continue.");
+      setStep(2);
+      return;
+    }
+    setStep(target);
   }
 
-  function validate(): Errors {
-    const e: Errors = {};
-    if (selectedServices.length === 0) e.services = "Select at least one service.";
-    if (!date) e.date = "Pick a date.";
-    if (!time) e.time = "Pick a time slot.";
-    if (name.trim().length < 2) e.name = "Please enter your name.";
-    return e;
-  }
-
-  function onSubmit(ev: React.FormEvent) {
-    ev.preventDefault();
-    const e = validate();
-    setErrors(e);
-    if (Object.keys(e).length) {
-      if (e.services) setOpenStep(1);
-      else if (e.date || e.time) setOpenStep(2);
-      else if (e.name) setOpenStep(3);
+  function handlePrimaryAction() {
+    setErrorMsg(null);
+    if (step === 1) {
+      if (selectedServices.length === 0) {
+        setErrorMsg("Tap at least one service above.");
+        return;
+      }
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      if (!date || !time) {
+        setErrorMsg("Pick a time slot to continue.");
+        return;
+      }
+      setStep(3);
+      return;
+    }
+    // Step 3: Submit to WhatsApp
+    if (name.trim().length < 2) {
+      setErrorMsg("Please enter your name so we can reserve your chair.");
       return;
     }
 
-    const d = parseISODate(date);
-    const prettyDate = d.toLocaleDateString("en-IN", {
+    const prettyDate = parseISODate(date).toLocaleDateString("en-IN", {
       weekday: "long",
       day: "numeric",
       month: "long",
     });
-
     const serviceLines = selectedServices.map(
       (s) => `  - ${s.name} (${s.from ? "from " : ""}${formatINR(s.price)})`
     );
@@ -362,51 +364,48 @@ export function BookingForm() {
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  const serviceSummary =
-    selectedServices.length === 0
-      ? "Choose services"
-      : selectedServices.length === 1
-        ? selectedServices[0].name
-        : `${selectedServices[0].name} +${selectedServices.length - 1}`;
-
-  const dateSummary = date ? shortDateLabel(date) : "Pick a day";
+  const dateSummary = date ? shortDateLabel(date) : "";
   const timeSummary = time ? to12h(time) : "";
 
   return (
-    <div className="card relative overflow-visible">
+    <div className="card overflow-hidden">
       <AnimatePresence mode="wait" initial={false}>
         {sentUrl ? (
           <motion.div
             key="done"
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease }}
-            className="flex flex-col items-center px-6 py-12 text-center sm:px-10"
+            transition={{ duration: 0.35, ease }}
+            className="flex flex-col items-center px-5 py-10 text-center sm:px-10 sm:py-12"
             role="status"
           >
             <motion.div
-              initial={{ scale: 0.6, opacity: 0 }}
+              initial={{ scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.08 }}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-sand"
+              transition={{ type: "spring", stiffness: 260, damping: 18 }}
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-sand"
             >
-              <CircleCheck className="h-8 w-8 text-gold" strokeWidth={1.5} />
+              <CircleCheck className="h-7 w-7 text-gold" strokeWidth={1.6} />
             </motion.div>
-            <h2 className="mt-5 text-3xl font-medium sm:text-4xl">Almost done!</h2>
-            <p className="mt-2.5 max-w-sm text-sm leading-relaxed sm:text-[0.95rem]">
-              Your booking message is ready in WhatsApp. Just tap <strong className="text-ink">Send</strong>{" "}
-              and we&apos;ll confirm your chair right away.
+            <h2 className="mt-4 text-3xl font-medium sm:text-4xl">Almost done!</h2>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed">
+              Your booking message is ready in WhatsApp. Tap <strong className="text-ink">Send</strong> and
+              we&apos;ll confirm your slot right away.
             </p>
-            <div className="mt-5 rounded-2xl border border-line bg-canvas/70 px-4 py-3 text-xs text-ink sm:text-sm">
-              <span className="font-semibold">{serviceSummary}</span> ·{" "}
-              <span className="tabular-nums">
-                {hasFromPrice ? "from " : ""}
-                {formatINR(totalPrice)}
-              </span>{" "}
-              · {dateSummary} at <span className="tabular-nums">{timeSummary}</span>
+            <div className="mt-5 w-full max-w-sm rounded-2xl border border-line bg-canvas/70 px-4 py-3 text-left text-xs text-ink sm:text-sm">
+              <p className="font-semibold">
+                {selectedServices.map((s) => s.name).join(" + ")}
+              </p>
+              <p className="mt-1 text-stone tabular-nums">
+                {dateSummary} at <strong className="text-ink">{timeSummary}</strong> ·{" "}
+                <strong className="text-ink">
+                  {hasFromPrice ? "from " : ""}
+                  {formatINR(totalPrice)}
+                </strong>
+              </p>
             </div>
-            <div className="mt-7 flex w-full max-w-sm flex-col gap-2.5">
+            <div className="mt-6 flex w-full max-w-sm flex-col gap-2.5">
               <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
                 <MessageCircle className="h-4 w-4" /> Open WhatsApp again
               </a>
@@ -416,281 +415,235 @@ export function BookingForm() {
               <button
                 type="button"
                 onClick={() => setSentUrl(null)}
-                className="mt-1 cursor-pointer text-sm text-stone underline-offset-4 hover:underline"
+                className="mt-1 cursor-pointer text-xs text-stone underline-offset-4 hover:underline"
               >
                 Edit booking
               </button>
             </div>
           </motion.div>
         ) : (
-          <motion.form
-            key="form"
+          <form
             noValidate
-            onSubmit={onSubmit}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              handlePrimaryAction();
+            }}
             aria-label="Appointment booking form"
           >
-            {/* Live Summary Header */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-t-3xl border-b border-line bg-sand/60 px-4 py-3 text-xs sm:px-6">
-              <button
-                type="button"
-                onClick={() => setOpenStep(1)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 transition-colors ${
-                  selectedServices.length > 0
-                    ? "bg-card font-semibold text-ink shadow-xs"
-                    : "text-stone hover:text-ink"
-                }`}
-              >
-                <Sparkles className="h-3 w-3 text-gold" aria-hidden />
-                <span>{serviceSummary}</span>
-                {totalPrice > 0 && (
-                  <span className="text-gold tabular-nums">
-                    · {hasFromPrice ? "from " : ""}
-                    {formatINR(totalPrice)}
-                  </span>
-                )}
-              </button>
-              <span className="text-stone/40" aria-hidden>
-                •
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpenStep(2)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 transition-colors ${
-                  date && time
-                    ? "bg-card font-semibold text-ink shadow-xs"
-                    : "text-stone hover:text-ink"
-                }`}
-              >
-                <CalendarDays className="h-3 w-3 text-gold" aria-hidden />
-                <span className="tabular-nums">
-                  {dateSummary}
-                  {timeSummary ? ` · ${timeSummary}` : ""}
-                </span>
-              </button>
-              {name.trim() && (
-                <>
-                  <span className="text-stone/40" aria-hidden>
-                    •
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setOpenStep(3)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-card px-2.5 py-1 font-semibold text-ink shadow-xs"
-                  >
-                    {name.trim()}
-                  </button>
-                </>
-              )}
+            {/* ── Visual 3-Step Progress Header ──────────────────────── */}
+            <div className="border-b border-line bg-sand/50 px-4 py-3 sm:px-6 sm:py-3.5">
+              <ol className="grid grid-cols-3 gap-2">
+                {STEPS.map((s) => {
+                  const isCurrent = step === s.id;
+                  const isDone =
+                    (s.id === 1 && selectedServices.length > 0 && step > 1) ||
+                    (s.id === 2 && !!date && !!time && step > 2);
+                  const canJump =
+                    s.id === 1 ||
+                    (s.id === 2 && selectedServices.length > 0) ||
+                    (s.id === 3 && selectedServices.length > 0 && !!date && !!time);
+
+                  return (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        id={`step-tab-${s.id}`}
+                        disabled={!canJump && !isCurrent}
+                        onClick={() => goToStep(s.id)}
+                        className={`flex w-full cursor-pointer items-center gap-2 rounded-2xl px-2.5 py-2 text-left transition-colors disabled:cursor-default ${
+                          isCurrent
+                            ? "bg-card shadow-xs"
+                            : canJump
+                              ? "hover:bg-card/60"
+                              : "opacity-55"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] font-semibold tabular-nums transition-colors ${
+                            isDone
+                              ? "bg-gold text-espresso"
+                              : isCurrent
+                                ? "bg-espresso text-canvas"
+                                : "border border-line bg-canvas text-stone"
+                          }`}
+                        >
+                          {isDone ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : s.id}
+                        </span>
+                        <span className="min-w-0 truncate text-xs font-semibold text-ink sm:text-[0.82rem]">
+                          {s.label}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
 
-            {/* ── STEP 1: Visual Service Quick-Pick Chips ─────────────── */}
-            <div className="border-b border-line">
-              <StepHeader
-                step={1}
-                title="Choose services"
-                done={selectedServices.length > 0}
-                open={openStep === 1}
-                summary={
-                  selectedServices.length > 0
-                    ? `${selectedServices.length} selected · ${hasFromPrice ? "from " : ""}${formatINR(totalPrice)}${totalMinutes ? ` · ~${formatDuration(totalMinutes)}` : ""}`
-                    : "Tap one or more"
-                }
-                onToggle={() => setOpenStep(openStep === 1 ? 2 : 1)}
-              />
-
-              <AnimatePresence initial={false}>
-                {openStep === 1 && (
+            {/* ── Focused Active Step Body ───────────────────────────── */}
+            <div className="p-4 sm:p-6">
+              <AnimatePresence mode="wait" initial={false}>
+                {/* STEP 1: Services */}
+                {step === 1 && (
                   <motion.div
-                    key="step-1-body"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease }}
-                    className="overflow-hidden"
+                    key="step-1"
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 12 }}
+                    transition={{ duration: 0.22, ease }}
                   >
-                    <div className="px-4 pb-5 sm:px-6 sm:pb-6">
-                      {/* Category filter pills */}
-                      <LayoutGroup id="booking-filter-tabs">
-                        <div
-                          role="tablist"
-                          aria-label="Service categories"
-                          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
-                        >
-                          {FILTER_TABS.map((tab) => {
-                            const active = tab.id === activeFilter;
-                            return (
-                              <button
-                                key={tab.id}
-                                id={`filter-${tab.id}`}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setActiveFilter(tab.id)}
-                                className={`relative shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                                  active
-                                    ? "border-espresso text-canvas"
-                                    : "border-line bg-canvas/70 text-stone hover:text-ink"
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h2 className="font-display text-2xl font-medium text-ink sm:text-3xl">
+                        What are you coming in for?
+                      </h2>
+                      <span className="shrink-0 text-[0.7rem] text-stone/80">Multi-select</span>
+                    </div>
+
+                    {/* Category pills */}
+                    <div
+                      role="tablist"
+                      aria-label="Service categories"
+                      className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+                    >
+                      {FILTER_TABS.map((tab) => {
+                        const active = tab.id === activeFilter;
+                        return (
+                          <button
+                            key={tab.id}
+                            id={`filter-${tab.id}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setActiveFilter(tab.id)}
+                            className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                              active
+                                ? "border-espresso bg-espresso text-canvas"
+                                : "border-line bg-canvas/70 text-stone hover:border-ink/25 hover:text-ink"
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 2-col visual service cards (even on mobile!) */}
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-2.5">
+                      {filteredServices.map((s) => {
+                        const selected = selectedNames.includes(s.name);
+                        return (
+                          <button
+                            key={s.name}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => toggleService(s.name)}
+                            className={`group relative flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 sm:p-3.5 ${
+                              selected
+                                ? "border-espresso bg-espresso text-canvas shadow-soft"
+                                : "border-line bg-canvas/50 text-ink hover:border-ink/30 hover:bg-card"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="line-clamp-2 text-xs leading-snug font-semibold sm:text-sm">
+                                {s.name}
+                              </p>
+                              <span
+                                aria-hidden
+                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                                  selected
+                                    ? "border-gold bg-gold text-espresso"
+                                    : "border-line bg-card text-transparent group-hover:border-ink/30"
                                 }`}
                               >
-                                {active && (
-                                  <motion.span
-                                    layoutId="booking-filter-pill"
-                                    className="absolute inset-0 rounded-full bg-espresso"
-                                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                                  />
-                                )}
-                                <span className="relative">{tab.label}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </LayoutGroup>
+                                <Check className="h-3 w-3" strokeWidth={2.75} />
+                              </span>
+                            </div>
 
-                      {/* Service quick-pick cards */}
-                      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {filteredServices.map((s) => {
-                          const selected = selectedNames.includes(s.name);
+                            <div className="mt-2.5 flex items-baseline justify-between gap-1.5">
+                              <span
+                                className={`truncate text-[0.68rem] ${
+                                  selected ? "text-canvas/75" : "text-stone/80"
+                                }`}
+                              >
+                                {s.duration ?? s.note ?? ""}
+                              </span>
+                              <span className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">
+                                {s.from ? "from " : ""}
+                                {formatINR(s.price)}
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Selected chips strip (only when 1+ selected) */}
+                    {selectedServices.length > 0 && (
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {selectedServices.map((s) => (
+                          <span
+                            key={s.name}
+                            className="inline-flex items-center gap-1 rounded-full border border-line bg-sand/70 py-1 pr-2 pl-2.5 text-[0.72rem] font-medium text-ink"
+                          >
+                            {s.name}
+                            <button
+                              type="button"
+                              aria-label={`Remove ${s.name}`}
+                              onClick={() => toggleService(s.name)}
+                              className="cursor-pointer rounded-full p-0.5 text-stone hover:text-ink"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </span>
+                        ))}
+                        {totalMinutes > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[0.72rem] font-semibold text-ink tabular-nums">
+                            <Clock className="h-3 w-3 text-gold" aria-hidden /> ~{formatDuration(totalMinutes)}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+
+                {/* STEP 2: Date & Time */}
+                {step === 2 && (
+                  <motion.div
+                    key="step-2"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.22, ease }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="font-display text-2xl font-medium text-ink sm:text-3xl">
+                        When works best?
+                      </h2>
+                      {/* 1-tap quick date shortcuts */}
+                      <div className="flex flex-wrap gap-1.5">
+                        {quickDates.map((q) => {
+                          const active = date === q.iso;
                           return (
                             <button
-                              key={s.name}
+                              key={q.iso}
                               type="button"
-                              aria-pressed={selected}
-                              onClick={() => toggleService(s.name)}
-                              className={`group flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 ${
-                                selected
-                                  ? "border-espresso bg-espresso text-canvas shadow-soft"
-                                  : "border-line bg-canvas/50 text-ink hover:border-ink/30 hover:bg-card"
+                              onClick={() => selectDate(q.iso)}
+                              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                                active
+                                  ? "border-espresso bg-espresso text-canvas"
+                                  : "border-line bg-canvas/70 text-stone hover:text-ink"
                               }`}
                             >
-                              <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold">{s.name}</p>
-                                <p
-                                  className={`mt-0.5 flex items-center gap-1 text-xs ${
-                                    selected ? "text-canvas/75" : "text-stone/80"
-                                  }`}
-                                >
-                                  {s.duration ? (
-                                    <>
-                                      <Clock className="h-3 w-3 shrink-0" aria-hidden />
-                                      <span>{s.duration}</span>
-                                    </>
-                                  ) : (
-                                    <span className="truncate">{s.note}</span>
-                                  )}
-                                </p>
-                              </div>
-                              <div className="flex shrink-0 items-center gap-2">
-                                <span
-                                  className={`text-sm font-semibold tabular-nums ${
-                                    selected ? "text-canvas" : "text-ink"
-                                  }`}
-                                >
-                                  {s.from ? "from " : ""}
-                                  {formatINR(s.price)}
-                                </span>
-                                <span
-                                  aria-hidden
-                                  className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
-                                    selected
-                                      ? "border-gold bg-gold text-espresso"
-                                      : "border-line bg-card text-transparent group-hover:border-ink/30"
-                                  }`}
-                                >
-                                  <Check className="h-3 w-3" strokeWidth={2.5} />
-                                </span>
-                              </div>
+                              {q.label}
                             </button>
                           );
                         })}
                       </div>
-
-                      {/* Multi-select tray + Continue */}
-                      <AnimatePresence>
-                        {selectedServices.length > 0 && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-sand/60 p-3 sm:flex-row sm:items-center sm:justify-between"
-                          >
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              {selectedServices.map((s) => (
-                                <span
-                                  key={s.name}
-                                  className="inline-flex items-center gap-1 rounded-full border border-line bg-card py-1 pr-2 pl-2.5 text-xs font-medium text-ink"
-                                >
-                                  {s.name}
-                                  <button
-                                    type="button"
-                                    aria-label={`Remove ${s.name}`}
-                                    onClick={() => toggleService(s.name)}
-                                    className="cursor-pointer rounded-full p-0.5 text-stone hover:text-ink"
-                                  >
-                                    <X className="h-3 w-3" />
-                                  </button>
-                                </span>
-                              ))}
-                              {totalMinutes > 0 && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-xs font-semibold text-ink tabular-nums">
-                                  <Clock className="h-3 w-3 text-gold" aria-hidden /> ~{formatDuration(totalMinutes)}
-                                </span>
-                              )}
-                            </div>
-                            <button
-                              type="button"
-                              id="step1-continue"
-                              onClick={() => setOpenStep(2)}
-                              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-espresso px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink"
-                            >
-                              Pick date &amp; time <ArrowRight className="h-3.5 w-3.5" />
-                            </button>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      <FieldError id="err-services" msg={errors.services} />
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
 
-            {/* ── STEP 2: Mini Monthly Calendar + Segmented Time Slots ── */}
-            <div className="border-b border-line">
-              <StepHeader
-                step={2}
-                title="Date & time"
-                done={!!date && !!time}
-                open={openStep === 2}
-                highlight={selectedServices.length > 0 && (!date || !time)}
-                summary={
-                  date && time
-                    ? `${dateSummary} · ${timeSummary}`
-                    : date
-                      ? `${dateSummary} · Pick a time`
-                      : "Select date & slot"
-                }
-                onToggle={() => setOpenStep(openStep === 2 ? 3 : 2)}
-              />
-
-              <AnimatePresence initial={false}>
-                {openStep === 2 && (
-                  <motion.div
-                    key="step-2-body"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease }}
-                    className="overflow-hidden"
-                  >
-                    <div className="grid gap-5 px-4 pb-5 sm:px-6 sm:pb-6 md:grid-cols-12 md:gap-6">
+                    <div className="mt-4 grid gap-4 md:grid-cols-12 md:gap-5">
                       {/* Mini Monthly Calendar */}
                       <div className="md:col-span-6">
-                        <div className="rounded-2xl border border-line bg-canvas/50 p-3.5">
+                        <div className="rounded-2xl border border-line bg-canvas/50 p-3">
                           <div className="flex items-center justify-between">
                             <p className="font-display text-lg font-semibold text-ink">
                               {calendar?.monthLabel ?? "Loading…"}
@@ -701,28 +654,27 @@ export function BookingForm() {
                                 aria-label="Previous month"
                                 disabled={monthOffset <= 0}
                                 onClick={() => setMonthOffset((m) => Math.max(0, m - 1))}
-                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-35"
+                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-ink disabled:cursor-not-allowed disabled:opacity-35"
                               >
-                                <ChevronLeft className="h-4 w-4" />
+                                <ChevronLeft className="h-3.5 w-3.5" />
                               </button>
                               <button
                                 type="button"
                                 aria-label="Next month"
                                 disabled={monthOffset >= MAX_MONTHS_AHEAD}
                                 onClick={() => setMonthOffset((m) => Math.min(MAX_MONTHS_AHEAD, m + 1))}
-                                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-35"
+                                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-ink disabled:cursor-not-allowed disabled:opacity-35"
                               >
-                                <ChevronRight className="h-4 w-4" />
+                                <ChevronRight className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
 
-                          {/* Weekday header */}
-                          <div className="mt-3 grid grid-cols-7 gap-1 text-center">
+                          <div className="mt-2.5 grid grid-cols-7 gap-1 text-center">
                             {WEEKDAYS.map((w, idx) => (
                               <span
                                 key={w}
-                                className={`text-[0.68rem] font-semibold tracking-wide uppercase ${
+                                className={`text-[0.64rem] font-semibold tracking-wide uppercase ${
                                   idx === OFF_DAY_INDEX ? "text-gold/80" : "text-stone/70"
                                 }`}
                               >
@@ -731,11 +683,10 @@ export function BookingForm() {
                             ))}
                           </div>
 
-                          {/* Day grid */}
-                          <div className="mt-1.5 grid grid-cols-7 gap-1">
+                          <div className="mt-1 grid grid-cols-7 gap-1">
                             {!calendar &&
                               Array.from({ length: 28 }).map((_, i) => (
-                                <div key={i} className="h-9 animate-pulse rounded-xl bg-sand" />
+                                <div key={i} className="h-8 animate-pulse rounded-xl bg-sand" />
                               ))}
                             {calendar?.cells.map((cell, idx) => {
                               if (!cell) return <span key={`empty-${idx}`} />;
@@ -749,25 +700,24 @@ export function BookingForm() {
                                     cell.isTuesday
                                       ? "Closed on Tuesdays"
                                       : cell.noSlots
-                                        ? "No slots left today"
+                                        ? "No slots left"
                                         : shortDateLabel(cell.iso)
                                   }
                                   aria-pressed={isSelected}
-                                  aria-label={`${shortDateLabel(cell.iso)}${cell.isTuesday ? " (Closed)" : ""}`}
-                                  onClick={() => handleSelectDate(cell.iso)}
-                                  className={`relative flex h-9 cursor-pointer flex-col items-center justify-center rounded-xl text-xs font-medium tabular-nums transition-all ${
+                                  onClick={() => selectDate(cell.iso)}
+                                  className={`relative flex h-8.5 cursor-pointer flex-col items-center justify-center rounded-xl text-xs font-medium tabular-nums transition-colors ${
                                     isSelected
-                                      ? "bg-espresso font-semibold text-canvas shadow-xs"
+                                      ? "bg-espresso font-semibold text-canvas"
                                       : cell.disabled
                                         ? "cursor-not-allowed text-stone/35"
-                                        : "text-ink hover:bg-card hover:shadow-xs"
+                                        : "text-ink hover:bg-card"
                                   } ${cell.isToday && !isSelected ? "ring-2 ring-gold" : ""}`}
                                 >
                                   <span className={cell.isTuesday ? "line-through decoration-gold/60" : ""}>
                                     {cell.day}
                                   </span>
                                   {cell.isTuesday && (
-                                    <span className="text-[0.52rem] leading-none font-medium text-gold/80">
+                                    <span className="text-[0.48rem] leading-none font-medium text-gold/80">
                                       Closed
                                     </span>
                                   )}
@@ -776,31 +726,28 @@ export function BookingForm() {
                             })}
                           </div>
 
-                          <div className="mt-3 flex items-center justify-between border-t border-line/70 pt-2.5 text-[0.68rem] text-stone/80">
+                          <div className="mt-2.5 flex items-center justify-between border-t border-line/70 pt-2 text-[0.65rem] text-stone/80">
                             <span className="inline-flex items-center gap-1.5">
-                              <span className="h-2.5 w-2.5 rounded-full ring-2 ring-gold" /> Today
+                              <span className="h-2 w-2 rounded-full ring-2 ring-gold" /> Today
                             </span>
                             <span>Closed on Tuesdays</span>
                           </div>
                         </div>
-                        <FieldError id="err-date" msg={errors.date} />
                       </div>
 
                       {/* Segmented Time-of-Day Tabs + 3-col Slots */}
                       <div className="flex flex-col md:col-span-6">
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold tracking-wide text-stone uppercase">
-                            Time slots · <span className="text-ink">{dateSummary}</span>
-                          </p>
-                        </div>
+                        <p className="text-xs font-semibold text-ink">
+                          Available times · <span className="text-gold">{dateSummary}</span>
+                        </p>
 
-                        {/* 3 segmented tabs */}
                         <div
                           role="tablist"
                           aria-label="Time of day"
-                          className="mt-2.5 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-canvas/70 p-1"
+                          className="mt-2 grid grid-cols-3 gap-1 rounded-2xl border border-line bg-canvas/70 p-1"
                         >
                           {PERIODS.map((p) => {
+                            const Icon = p.icon;
                             const count = slotsByPeriod[p.id].length;
                             const active = activePeriod === p.id;
                             return (
@@ -812,15 +759,18 @@ export function BookingForm() {
                                 disabled={count === 0}
                                 aria-selected={active}
                                 onClick={() => setPickedPeriod(p.id)}
-                                className={`cursor-pointer rounded-xl px-2 py-2 text-center transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
+                                className={`flex cursor-pointer flex-col items-center rounded-xl px-2 py-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                                   active
-                                    ? "bg-espresso text-canvas shadow-xs"
+                                    ? "bg-espresso text-canvas"
                                     : "text-stone hover:bg-card/80 hover:text-ink"
                                 }`}
                               >
-                                <span className="block text-xs font-semibold">{p.label}</span>
+                                <span className="inline-flex items-center gap-1 text-xs font-semibold">
+                                  <Icon className="h-3 w-3 text-gold" aria-hidden />
+                                  {p.label}
+                                </span>
                                 <span
-                                  className={`mt-0.5 block text-[0.65rem] tabular-nums ${
+                                  className={`mt-0.5 text-[0.62rem] tabular-nums ${
                                     active ? "text-canvas/75" : "text-stone/70"
                                   }`}
                                 >
@@ -831,8 +781,7 @@ export function BookingForm() {
                           })}
                         </div>
 
-                        {/* 3-column slot grid (6–9 slots max) */}
-                        <div id="field-time" className="mt-3 grid grid-cols-3 gap-2">
+                        <div id="field-time" className="mt-2.5 grid grid-cols-3 gap-2">
                           {visibleSlots.map((s) => {
                             const active = s === time;
                             return (
@@ -840,8 +789,11 @@ export function BookingForm() {
                                 key={s}
                                 type="button"
                                 aria-pressed={active}
-                                onClick={() => handleSelectTime(s)}
-                                className={`min-h-11 cursor-pointer rounded-xl border text-xs font-semibold tabular-nums transition-all sm:text-[0.82rem] ${
+                                onClick={() => {
+                                  setPickedTime(s);
+                                  setErrorMsg(null);
+                                }}
+                                className={`min-h-10.5 cursor-pointer rounded-xl border text-xs font-semibold tabular-nums transition-colors ${
                                   active
                                     ? "border-espresso bg-espresso text-canvas shadow-soft"
                                     : "border-line bg-canvas/60 text-ink hover:border-ink/30 hover:bg-card"
@@ -853,215 +805,210 @@ export function BookingForm() {
                           })}
                           {now && date && visibleSlots.length === 0 && (
                             <p className="col-span-3 rounded-xl border border-line bg-canvas/50 p-4 text-center text-xs text-stone">
-                              No slots left on this day. Please pick another date.
+                              No slots left on this day. Pick another date.
                             </p>
                           )}
                         </div>
-                        <FieldError id="err-time" msg={errors.time} />
                       </div>
                     </div>
                   </motion.div>
                 )}
-              </AnimatePresence>
-            </div>
 
-            {/* ── STEP 3: Minimal Details ─────────────────────────────── */}
-            <div>
-              <StepHeader
-                step={3}
-                title="Your name"
-                done={name.trim().length >= 2}
-                open={openStep === 3}
-                highlight={selectedServices.length > 0 && !!date && !!time && name.trim().length < 2}
-                summary={name.trim() ? name.trim() : "Confirm via your WhatsApp"}
-                onToggle={() => setOpenStep(openStep === 3 ? 1 : 3)}
-              />
-
-              <AnimatePresence initial={false}>
-                {openStep === 3 && (
+                {/* STEP 3: Ticket Summary + Name */}
+                {step === 3 && (
                   <motion.div
-                    key="step-3-body"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease }}
-                    className="overflow-hidden"
+                    key="step-3"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.22, ease }}
+                    className="space-y-4"
                   >
-                    <div className="px-4 pb-5 sm:px-6 sm:pb-6">
-                      <div id="field-name">
-                        <label htmlFor="booking-name" className="mb-1.5 block text-xs font-semibold text-ink">
-                          Your name
-                        </label>
-                        <input
-                          id="booking-name"
-                          type="text"
-                          autoComplete="name"
-                          value={name}
-                          onChange={(e) => {
-                            setName(e.target.value);
-                            setErrors((err) => ({ ...err, name: undefined }));
-                          }}
-                          aria-invalid={!!errors.name}
-                          aria-describedby={errors.name ? "err-name" : undefined}
-                          placeholder="e.g. Rohan Das"
-                          className="field"
-                        />
-                        <FieldError id="err-name" msg={errors.name} />
+                    <h2 className="font-display text-2xl font-medium text-ink sm:text-3xl">
+                      Confirm your booking
+                    </h2>
+
+                    {/* Luxury boarding-pass style appointment summary */}
+                    <div className="rounded-2xl border border-line bg-canvas/70 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1.5 text-[0.68rem] font-semibold tracking-wider text-gold uppercase">
+                            <Sparkles className="h-3 w-3" aria-hidden /> Selected services
+                          </p>
+                          <ul className="mt-1.5 space-y-1 text-sm text-ink">
+                            {selectedServices.map((s) => (
+                              <li key={s.name} className="flex items-baseline justify-between gap-4">
+                                <span className="font-medium">{s.name}</span>
+                                <span className="text-xs font-semibold text-stone tabular-nums">
+                                  {s.from ? "from " : ""}
+                                  {formatINR(s.price)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="shrink-0 cursor-pointer text-xs font-semibold text-gold hover:underline"
+                        >
+                          Edit
+                        </button>
                       </div>
 
-                      {/* Collapsed optional note toggle */}
-                      <div className="mt-3">
-                        {!showNotes ? (
-                          <button
-                            type="button"
-                            id="toggle-notes"
-                            onClick={() => setShowNotes(true)}
-                            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-stone transition-colors hover:text-ink"
-                          >
-                            <Plus className="h-3.5 w-3.5 text-gold" /> Add a note (e.g., reference style, 2 people)
-                          </button>
-                        ) : (
-                          <div>
-                            <div className="mb-1.5 flex items-center justify-between">
-                              <label htmlFor="booking-notes" className="text-xs font-semibold text-ink">
-                                Note <span className="font-normal text-stone/70">(optional)</span>
-                              </label>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShowNotes(false);
-                                  setNotes("");
-                                }}
-                                className="cursor-pointer text-xs text-stone hover:text-ink"
-                              >
-                                Remove
-                              </button>
-                            </div>
-                            <textarea
-                              id="booking-notes"
-                              rows={2}
-                              value={notes}
-                              onChange={(e) => setNotes(e.target.value)}
-                              placeholder="e.g. Reference style, 2 people, or kid's haircut too"
-                              className="field resize-none py-2.5 text-sm"
-                            />
-                          </div>
-                        )}
+                      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-dashed border-line pt-3 text-xs sm:text-sm">
+                        <div className="flex items-center gap-2 text-ink">
+                          <CalendarDays className="h-4 w-4 text-gold" aria-hidden />
+                          <span className="font-semibold tabular-nums">
+                            {dateSummary} · {timeSummary}
+                          </span>
+                          {totalMinutes > 0 && (
+                            <span className="text-xs text-stone tabular-nums">(~{formatDuration(totalMinutes)})</span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setStep(2)}
+                          className="shrink-0 cursor-pointer text-xs font-semibold text-gold hover:underline"
+                        >
+                          Change
+                        </button>
                       </div>
+                    </div>
+
+                    {/* Minimal Name input + collapsed optional note */}
+                    <div id="field-name">
+                      <label htmlFor="booking-name" className="mb-1.5 block text-xs font-semibold text-ink">
+                        Your name
+                      </label>
+                      <input
+                        id="booking-name"
+                        type="text"
+                        autoComplete="name"
+                        autoFocus
+                        value={name}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          setErrorMsg(null);
+                        }}
+                        placeholder="e.g. Rohan Das"
+                        className="field"
+                      />
+                    </div>
+
+                    <div>
+                      {!showNotes ? (
+                        <button
+                          type="button"
+                          id="toggle-notes"
+                          onClick={() => setShowNotes(true)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-stone transition-colors hover:text-ink"
+                        >
+                          <Plus className="h-3.5 w-3.5 text-gold" /> Add a note (e.g., reference style, 2 people)
+                        </button>
+                      ) : (
+                        <div>
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <label htmlFor="booking-notes" className="text-xs font-semibold text-ink">
+                              Note <span className="font-normal text-stone/70">(optional)</span>
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowNotes(false);
+                                setNotes("");
+                              }}
+                              className="cursor-pointer text-xs text-stone hover:text-ink"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                          <textarea
+                            id="booking-notes"
+                            rows={2}
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                            placeholder="e.g. Reference style, 2 people, or kid's haircut too"
+                            className="field resize-none py-2.5 text-sm"
+                          />
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {/* Inline validation message */}
+              {errorMsg && (
+                <p id="booking-error" role="alert" className="mt-3 text-xs font-medium text-red-800">
+                  {errorMsg}
+                </p>
+              )}
             </div>
 
-            {/* ── Sticky Bottom Action Bar ────────────────────────────── */}
-            <div className="sticky bottom-0 z-20 flex flex-col gap-3 rounded-b-3xl border-t border-line bg-card/95 px-4 py-3.5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <div className="min-w-0 text-xs leading-snug sm:text-sm">
-                {selectedServices.length > 0 ? (
-                  <p className="truncate text-stone">
-                    <strong className="font-semibold text-ink">
-                      {selectedServices.length} {selectedServices.length === 1 ? "service" : "services"}
-                    </strong>{" "}
-                    •{" "}
-                    <strong className="font-semibold text-ink tabular-nums">
-                      {hasFromPrice ? "from " : ""}
-                      {formatINR(totalPrice)}
-                    </strong>
-                    {date && time ? (
-                      <>
-                        {" "}
-                        • <span className="text-ink tabular-nums">{dateSummary}</span> at{" "}
-                        <span className="font-semibold text-ink tabular-nums">{timeSummary}</span>
-                      </>
-                    ) : (
-                      <> • Pick a time</>
-                    )}
-                  </p>
-                ) : (
-                  <p className="text-stone">Select a service, date &amp; time to confirm.</p>
+            {/* ── Clear Single-Action Bottom Bar ─────────────────────── */}
+            <div className="flex flex-col gap-3 border-t border-line bg-sand/40 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="flex items-center justify-between gap-3 sm:justify-start">
+                {step > 1 && (
+                  <button
+                    type="button"
+                    id="booking-back"
+                    onClick={() => {
+                      setErrorMsg(null);
+                      setStep((s) => (s === 3 ? 2 : 1));
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-stone hover:text-ink"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  </button>
                 )}
+
+                <p className="text-xs text-stone sm:text-sm">
+                  {selectedServices.length > 0 ? (
+                    <>
+                      <strong className="font-semibold text-ink">
+                        {selectedServices.length} {selectedServices.length === 1 ? "service" : "services"}
+                      </strong>{" "}
+                      •{" "}
+                      <strong className="font-semibold text-ink tabular-nums">
+                        {hasFromPrice ? "from " : ""}
+                        {formatINR(totalPrice)}
+                      </strong>
+                      {date && time && (
+                        <span className="hidden sm:inline">
+                          {" "}
+                          • {dateSummary} at <strong className="text-ink tabular-nums">{timeSummary}</strong>
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    "Tap any service to start"
+                  )}
+                </p>
               </div>
-              <button type="submit" id="booking-submit" className="btn-primary group min-h-11! shrink-0 px-5!">
-                <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+
+              <button type="submit" id="booking-submit" className="btn-primary group min-h-11! w-full px-5! sm:w-auto">
+                {step === 1 && (
+                  <>
+                    Next: Date &amp; Time <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    Next: Confirm <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
+                {step === 3 && (
+                  <>
+                    <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </>
+                )}
               </button>
             </div>
-          </motion.form>
+          </form>
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-/* ── Subcomponents ─────────────────────────────────────────────────────── */
-
-function StepHeader({
-  step,
-  title,
-  summary,
-  done,
-  open,
-  highlight,
-  onToggle,
-}: {
-  step: StepId;
-  title: string;
-  summary: string;
-  done: boolean;
-  open: boolean;
-  highlight?: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      id={`step-header-${step}`}
-      aria-expanded={open}
-      onClick={onToggle}
-      className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-4 text-left transition-colors sm:px-6 ${
-        highlight && !open ? "bg-gold/[0.06]" : "hover:bg-canvas/40"
-      }`}
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors ${
-            done
-              ? "border-espresso bg-espresso text-canvas"
-              : open || highlight
-                ? "border-gold bg-gold/10 text-gold"
-                : "border-line text-stone"
-          }`}
-        >
-          {done ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : step}
-        </span>
-        <div className="min-w-0">
-          <p className="font-display text-xl leading-tight font-medium text-ink sm:text-2xl">{title}</p>
-          {!open && <p className="mt-0.5 truncate text-xs text-stone">{summary}</p>}
-        </div>
-      </div>
-      <ChevronDown
-        className={`h-4 w-4 shrink-0 text-stone transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-        aria-hidden
-      />
-    </button>
-  );
-}
-
-function FieldError({ id, msg }: { id: string; msg?: string }) {
-  return (
-    <AnimatePresence>
-      {msg && (
-        <motion.p
-          id={id}
-          role="alert"
-          initial={{ opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          className="mt-2 text-xs font-medium text-red-800"
-        >
-          {msg}
-        </motion.p>
-      )}
-    </AnimatePresence>
   );
 }

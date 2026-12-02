@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, Clock, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, Clock, MapPin, Phone, Star } from "lucide-react";
 import { Header } from "@/components/Header";
 import { BookingForm } from "@/components/BookingForm";
 import { Reveal } from "@/components/motion";
@@ -9,7 +9,7 @@ import { salon } from "@/data/salon";
 
 export const metadata: Metadata = {
   title: "Book an appointment",
-  description: `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Choose services, pick a date and time, and confirm on WhatsApp in seconds.`,
+  description: `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Pick services, date and time, and confirm on WhatsApp in seconds.`,
 };
 
 export default function BookPage() {
@@ -18,28 +18,43 @@ export default function BookPage() {
       <Header />
       <main className="flex-1 pt-20 pb-8 sm:pt-24 sm:pb-12">
         <div className="container-x">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 text-sm font-medium text-stone transition-colors hover:text-ink"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" /> Back to home
-          </Link>
+          {/* Top bar: back link + compact mobile rating/call */}
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-1.5 text-xs font-medium text-stone transition-colors hover:text-ink sm:text-sm"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1 sm:h-4 sm:w-4" />
+              Back to home
+            </Link>
+            <a
+              href={salon.phoneHref}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-xs font-semibold text-ink lg:hidden"
+            >
+              <Phone className="h-3 w-3 text-gold" /> Call salon
+            </a>
+          </div>
 
-          <div className="mt-4 grid items-start gap-5 lg:grid-cols-12 lg:gap-10">
+          <div className="mt-3 grid items-start gap-5 lg:mt-6 lg:grid-cols-12 lg:gap-10">
             {/* Concise sticky left column */}
             <aside className="lg:sticky lg:top-24 lg:col-span-4">
               <Reveal>
-                <p className="eyebrow">Appointments</p>
-                <h1 className="mt-2.5 text-[2.1rem] leading-[1.02] font-medium sm:text-5xl">
+                <p className="eyebrow hidden lg:inline-flex">Appointments</p>
+                <h1 className="text-[1.85rem] leading-[1.04] font-medium sm:text-4xl lg:mt-3 lg:text-5xl">
                   Reserve your <span className="italic text-gold">chair</span>
                 </h1>
-                <p className="mt-2.5 text-sm leading-relaxed sm:text-[0.95rem]">
-                  Pick your services and slot — confirm directly on WhatsApp in seconds.
+                <p className="mt-1.5 text-xs leading-relaxed sm:mt-2.5 sm:text-sm">
+                  3 quick steps — confirm directly on WhatsApp, no advance payment needed.
                 </p>
               </Reveal>
 
-              {/* Compact salon info card */}
-              <Reveal delay={0.08} className="card mt-4 space-y-2.5 p-4 text-xs sm:p-5 sm:text-sm">
+              {/* Desktop salon info card (hidden on mobile so booking widget starts immediately above the fold) */}
+              <Reveal delay={0.08} className="card mt-6 hidden space-y-3 p-5 text-sm lg:block">
+                <div className="flex items-center gap-2 border-b border-line pb-3 text-xs font-medium text-ink">
+                  <Star className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden />
+                  <span className="tabular-nums">{salon.rating} on Google</span>
+                  <span className="text-stone/70">· {salon.reviewCount} reviews</span>
+                </div>
                 <p className="flex gap-2.5">
                   <MapPin className="h-4 w-4 shrink-0 translate-y-0.5 text-gold" aria-hidden />
                   <span>
@@ -60,11 +75,19 @@ export default function BookPage() {
               </Reveal>
             </aside>
 
-            {/* Compact 3-step interactive booking card */}
+            {/* Guided 3-step booking card */}
             <div className="min-w-0 lg:col-span-8">
-              <Suspense fallback={<div className="card h-[32rem] animate-pulse" />}>
+              <Suspense fallback={<div className="card h-[30rem] animate-pulse" />}>
                 <BookingForm />
               </Suspense>
+
+              {/* Subtle 1-line salon info footer on mobile */}
+              <p className="mt-4 text-center text-[0.72rem] text-stone/80 lg:hidden">
+                {salon.address.line1}, Champadanga · Closed Tuesdays ·{" "}
+                <a href={salon.phoneHref} className="font-semibold text-ink underline-offset-2 hover:underline">
+                  {salon.phoneDisplay}
+                </a>
+              </p>
             </div>
           </div>
         </div>
