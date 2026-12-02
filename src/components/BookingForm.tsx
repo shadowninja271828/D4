@@ -576,7 +576,7 @@ export function BookingForm() {
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => toggleService(s.name)}
-                                className={`group relative flex min-h-[5.3rem] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 sm:min-h-[5.75rem] sm:p-3.5 ${
+                                className={`group relative flex h-[5.4rem] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 sm:h-[5.75rem] sm:p-3.5 ${
                                   selected
                                     ? "border-espresso bg-espresso text-canvas shadow-soft"
                                     : "border-line bg-canvas/50 text-ink hover:border-ink/30 hover:bg-card"
@@ -618,45 +618,47 @@ export function BookingForm() {
                       ))}
                     </div>
 
-                    {/* Phone-style swipe dots (shown whenever a category has > 6 options) */}
-                    {servicePages.length > 1 && (
-                      <div className="mt-3 flex items-center justify-center gap-2.5">
-                        <button
-                          type="button"
-                          aria-label="Previous services page"
-                          disabled={servicePage === 0}
-                          onClick={() => goToServicePage(servicePage - 1)}
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ChevronLeft className="h-3.5 w-3.5" />
-                        </button>
-                        <div className="flex items-center gap-1.5" role="tablist" aria-label="Service pages">
-                          {servicePages.map((_, idx) => (
-                            <button
-                              key={idx}
-                              id={`service-dot-${idx}`}
-                              type="button"
-                              role="tab"
-                              aria-selected={servicePage === idx}
-                              aria-label={`Page ${idx + 1} of ${servicePages.length}`}
-                              onClick={() => goToServicePage(idx)}
-                              className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 ${
-                                servicePage === idx ? "w-5 bg-espresso" : "w-1.5 bg-line hover:bg-stone/50"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <button
-                          type="button"
-                          aria-label="Next services page"
-                          disabled={servicePage === servicePages.length - 1}
-                          onClick={() => goToServicePage(servicePage + 1)}
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
-                        >
-                          <ChevronRight className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    )}
+                    {/* Fixed-height pagination bar so switching tabs causes 0px vertical shift */}
+                    <div className="mt-3 flex h-6 items-center justify-center gap-2.5">
+                      {servicePages.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Previous services page"
+                            disabled={servicePage === 0}
+                            onClick={() => goToServicePage(servicePage - 1)}
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" />
+                          </button>
+                          <div className="flex items-center gap-1.5" role="tablist" aria-label="Service pages">
+                            {servicePages.map((_, idx) => (
+                              <button
+                                key={idx}
+                                id={`service-dot-${idx}`}
+                                type="button"
+                                role="tab"
+                                aria-selected={servicePage === idx}
+                                aria-label={`Page ${idx + 1} of ${servicePages.length}`}
+                                onClick={() => goToServicePage(idx)}
+                                className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 ${
+                                  servicePage === idx ? "w-5 bg-espresso" : "w-1.5 bg-line hover:bg-stone/50"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Next services page"
+                            disabled={servicePage === servicePages.length - 1}
+                            onClick={() => goToServicePage(servicePage + 1)}
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
 
                     {/* Single-row horizontally scrollable selected chips strip */}
                     {selectedServices.length > 0 && (
