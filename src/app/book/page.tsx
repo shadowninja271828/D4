@@ -7,6 +7,7 @@ import { BookingForm } from "@/components/BookingForm";
 import { Reveal } from "@/components/motion";
 import { salon } from "@/data/salon";
 
+const BOOK_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://samplesaloon-eight.vercel.app";
 const BOOK_TITLE = `Reserve your chair · ${salon.name}`;
 const BOOK_DESCRIPTION = `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, ${salon.address.city}. Pick services, date and time, and confirm on WhatsApp in seconds.`;
 const OG_IMAGE =
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: BOOK_TITLE,
     description: BOOK_DESCRIPTION,
-    url: "https://shadowninja271828.github.io/D4/book/",
+    url: `${BOOK_SITE_URL}/book/`,
     siteName: salon.name,
     type: "website",
     locale: "en_IN",

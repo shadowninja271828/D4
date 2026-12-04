@@ -18,7 +18,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE_URL = "https://shadowninja271828.github.io/D4";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://samplesaloon-eight.vercel.app";
 const OG_IMAGE =
   "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&h=630&fit=crop&q=80&auto=format&fm=jpg";
 
