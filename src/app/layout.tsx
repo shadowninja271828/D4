@@ -22,8 +22,8 @@ const SITE_URL = "https://shadowninja271828.github.io/D4";
 const OG_IMAGE =
   "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&h=630&fit=crop&q=80&auto=format&fm=jpg";
 
-const DEFAULT_TITLE = `${salon.name} · Unisex Hair & Beauty Salon in Champadanga`;
-const DEFAULT_DESCRIPTION = `${salon.name} — haircuts, beard grooming, hair colour, facials and bridal makeup on Champadanga Road, Moktarpur, West Bengal. Rated ${salon.rating}★ on Google. Book on WhatsApp.`;
+const DEFAULT_TITLE = `${salon.name} · Unisex Hair & Beauty Salon in ${salon.address.city}`;
+const DEFAULT_DESCRIPTION = `${salon.name} — haircuts, beard grooming, hair colour, facials and bridal makeup on ${salon.address.street}, ${salon.address.locality}, ${salon.address.city}. Rated ${salon.rating}★ on Google. Book on WhatsApp.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
@@ -33,12 +33,12 @@ export const metadata: Metadata = {
   },
   description: DEFAULT_DESCRIPTION,
   keywords: [
-    "salon in Champadanga",
-    "hair salon Champadanga",
-    "unisex salon Hooghly",
-    "Devdas Family Saloon",
-    "haircut Moktarpur",
-    "bridal makeup Champadanga",
+    `salon in ${salon.address.locality}`,
+    `hair salon ${salon.address.city}`,
+    `unisex salon ${salon.address.city}`,
+    salon.name,
+    `haircut ${salon.address.locality}`,
+    `bridal makeup ${salon.address.city}`,
   ],
   formatDetection: {
     telephone: false,
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${salon.name} — Crafted cuts for the whole family in Champadanga`,
+        alt: `${salon.name} — ${salon.tagline}`,
         type: "image/jpeg",
       },
     ],
@@ -85,9 +85,9 @@ const jsonLd = {
   address: {
     "@type": "PostalAddress",
     streetAddress: salon.address.line1,
-    addressLocality: "Champadanga",
-    addressRegion: "West Bengal",
-    postalCode: "712401",
+    addressLocality: salon.address.city,
+    addressRegion: salon.address.region,
+    postalCode: salon.address.postalCode,
     addressCountry: "IN",
   },
   geo: { "@type": "GeoCoordinates", latitude: salon.geo.lat, longitude: salon.geo.lng },

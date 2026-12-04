@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { HeartHandshake, ShieldCheck, Sparkles, Users } from "lucide-react";
-import { images } from "@/data/salon";
+import { images, salon } from "@/data/salon";
 import { Reveal } from "@/components/motion";
 
 const values = [
@@ -43,7 +43,7 @@ export function About() {
             </div>
             <div className="card absolute -right-2 -bottom-6 hidden max-w-[14rem] p-5 sm:block lg:-right-6">
               <p className="font-display text-4xl leading-none text-ink">
-                4.5<span className="text-gold">★</span>
+                {salon.rating.toFixed(1)}<span className="text-gold">★</span>
               </p>
               <p className="mt-2 text-xs leading-relaxed">Rated by our neighbours on Google Maps.</p>
             </div>
@@ -54,10 +54,10 @@ export function About() {
           <Reveal>
             <p className="eyebrow">Our story</p>
             <h2 className="mt-3 text-3xl font-medium sm:mt-4 sm:text-5xl">
-              A neighbourhood saloon, <span className="italic text-gold">done with care.</span>
+              A neighbourhood salon, <span className="italic text-gold">done with care.</span>
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]">
-              Devdas Family Saloon is a friendly, no-rush space on Champadanga Road in Moktarpur,
+              {salon.name} is a friendly, no-rush space on {salon.address.street} in {salon.address.locality},
               where you get a great cut, a proper conversation and a price you can trust.
             </p>
           </Reveal>

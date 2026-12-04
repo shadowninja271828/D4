@@ -8,7 +8,7 @@ import { Reveal } from "@/components/motion";
 import { salon } from "@/data/salon";
 
 const BOOK_TITLE = `Reserve your chair · ${salon.name}`;
-const BOOK_DESCRIPTION = `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, Champadanga. Pick services, date and time, and confirm on WhatsApp in seconds.`;
+const BOOK_DESCRIPTION = `Book your haircut, beard trim, facial or bridal appointment at ${salon.name}, ${salon.address.city}. Pick services, date and time, and confirm on WhatsApp in seconds.`;
 const OG_IMAGE =
   "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200&h=630&fit=crop&q=80&auto=format&fm=jpg";
 
@@ -111,7 +111,7 @@ export default function BookPage() {
 
               {/* Subtle 1-line salon info footer on mobile */}
               <p className="mt-4 text-center text-[0.72rem] text-stone/80 lg:hidden">
-                {salon.address.line1}, Champadanga · Closed Tuesdays ·{" "}
+                {salon.address.line1}, {salon.address.city} · Closed Tuesdays ·{" "}
                 <a href={salon.phoneHref} className="font-semibold text-ink underline-offset-2 hover:underline">
                   {salon.phoneDisplay}
                 </a>

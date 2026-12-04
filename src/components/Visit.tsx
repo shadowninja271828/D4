@@ -129,7 +129,7 @@ export function Visit() {
         <Reveal>
           <p className="eyebrow">Visit us</p>
           <h2 className="mt-3 text-3xl font-medium sm:mt-4 sm:text-5xl">
-            Find us on <span className="italic text-gold">Champadanga Road</span>
+            Find us on <span className="italic text-gold">{salon.address.street}</span>
           </h2>
         </Reveal>
 
@@ -205,7 +205,7 @@ export function Visit() {
                 <Phone className="h-4 w-4" /> Call
               </a>
               <a
-                href={whatsappLink("Hi Devdas Family Saloon! I have a question.")}
+                href={whatsappLink(`Hi ${salon.name}! I have a question.`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="visit-whatsapp"

@@ -58,7 +58,7 @@ export function MobileCTA() {
           <Phone className="h-5 w-5" />
         </a>
         <a
-          href={whatsappLink("Hi Devdas Family Saloon! I have a question.")}
+          href={whatsappLink(`Hi ${salon.name}! I have a question.`)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"

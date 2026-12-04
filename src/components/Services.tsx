@@ -8,8 +8,8 @@ import { ArrowRight, Check, Clock } from "lucide-react";
 import { categories, formatINR } from "@/data/salon";
 import { Reveal, ease } from "@/components/motion";
 
-export const SELECTED_SERVICES_KEY = "devdas_selected_services";
-export const SELECTED_SERVICES_EVENT = "devdas:services-change";
+export const SELECTED_SERVICES_KEY = "salon_selected_services";
+export const SELECTED_SERVICES_EVENT = "salon:services-change";
 
 function readStoredServices(): string[] {
   if (typeof window === "undefined") return [];

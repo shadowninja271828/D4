@@ -7,7 +7,7 @@ export function Footer() {
       <div className="container-x grid gap-7 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <p className="font-display text-3xl text-ink">
-            Devdas <span className="italic text-gold">Family Saloon</span>
+            {salon.shortName} <span className="italic text-gold">{salon.subtitle}</span>
           </p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">{salon.tagline}</p>
         </div>

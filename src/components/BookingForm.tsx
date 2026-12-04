@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { categories, formatINR, hours, OFF_DAY_INDEX, salon, to12h, whatsappLink, type Service } from "@/data/salon";
 import { ease } from "@/components/motion";
+import { SELECTED_SERVICES_KEY } from "@/components/Services";
 
 /* ── Types & Helpers ───────────────────────────────────────────────────── */
 
@@ -197,7 +198,7 @@ export function BookingForm() {
     if (byName.has(single)) return [single];
     if (typeof window !== "undefined") {
       try {
-        const raw = window.sessionStorage.getItem("devdas_selected_services");
+        const raw = window.sessionStorage.getItem(SELECTED_SERVICES_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed)) {
           const valid = parsed.filter((s): s is string => typeof s === "string" && byName.has(s));

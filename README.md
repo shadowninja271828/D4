@@ -1,6 +1,6 @@
-# Devdas Family Saloon Website
+# Kaveri Family Salon Website
 
-Mobile-first editorial brochure and WhatsApp appointment booking site for **Devdas Family Saloon**, Champadanga, West Bengal.
+Mobile-first editorial brochure and WhatsApp appointment booking site for **Kaveri Family Salon**.
 
 ## Stack
 - **Next.js (App Router)** with `output: "export"` (fully static build in `out/`)

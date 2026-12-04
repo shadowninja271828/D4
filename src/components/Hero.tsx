@@ -24,7 +24,7 @@ export function Hero() {
         {/* Copy */}
         <div className="md:col-span-6 lg:col-span-5">
           <motion.p initial="hidden" animate="show" custom={0} variants={line} className="eyebrow">
-            Unisex salon · Champadanga
+            Unisex salon · {salon.address.locality}
           </motion.p>
 
           <h1 className="mt-3 text-[2.35rem] leading-[0.98] font-medium sm:mt-5 sm:text-6xl lg:text-[4.6rem]">
@@ -47,7 +47,7 @@ export function Hero() {
             className="mt-3 max-w-md text-sm leading-relaxed sm:mt-6 sm:text-[1.02rem]"
           >
             Sharp fades, soft layers, calm facials and wedding-day looks. Local, friendly
-            and with honest prices, right on Champadanga Road.
+            and with honest prices, right on {salon.address.street}.
           </motion.p>
 
           <motion.div
@@ -83,12 +83,18 @@ export function Hero() {
               className="flex items-center gap-2 transition-colors hover:text-ink"
             >
               <span className="flex" aria-hidden>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star
-                    key={i}
-                    className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${i < 4 ? "fill-gold text-gold" : "fill-gold/40 text-gold"}`}
-                  />
-                ))}
+                {[0, 1, 2, 3, 4].map((i) => {
+                  const full = Math.floor(salon.rating);
+                  const half = salon.rating - full >= 0.5;
+                  return (
+                    <Star
+                      key={i}
+                      className={`h-3.5 w-3.5 text-gold sm:h-4 sm:w-4 ${
+                        i < full ? "fill-gold" : i === full && half ? "fill-gold/50" : "fill-transparent"
+                      }`}
+                    />
+                  );
+                })}
               </span>
               <span>
                 <strong className="font-semibold text-ink tabular-nums">{salon.rating}</strong> on Google
@@ -96,7 +102,7 @@ export function Hero() {
               </span>
             </a>
             <span className="flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-gold sm:h-4 sm:w-4" /> Moktarpur, Champadanga
+              <MapPin className="h-3.5 w-3.5 text-gold sm:h-4 sm:w-4" /> {salon.address.locality}, {salon.address.city}
             </span>
           </motion.div>
         </div>

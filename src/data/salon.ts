@@ -2,11 +2,7 @@
  * ─────────────────────────────────────────────────────────────────────────
  *  SINGLE SOURCE OF TRUTH for all salon information shown on the site.
  *
- *  ✅ VERIFIED (from the salon's Google Maps listing):
- *     name, rating, reviewCount, address, plusCode, phone, geo.
- *
- *  ✏️  PLACEHOLDER (generated — please confirm with the owner and edit):
- *     tagline, whatsapp, hours, offDay, services & prices, instagram.
+ *  All business details below are randomized placeholders.
  * ─────────────────────────────────────────────────────────────────────────
  */
 
@@ -27,36 +23,40 @@ export type ServiceCategory = {
   services: Service[];
 };
 
-const PHONE_E164 = "+919564291671";
+const PHONE_E164 = "+915550148293";
 
 export const salon = {
-  // ✅ verified
-  name: "Devdas Family Saloon",
-  shortName: "Devdas",
-  rating: 4.5,
-  reviewCount: 8,
-  phoneDisplay: "+91 95642 91671",
+  name: "Kaveri Family Salon",
+  shortName: "Kaveri",
+  subtitle: "Family Salon",
+  rating: 4.8,
+  reviewCount: 42,
+  phoneDisplay: "+91 55501 48293",
   phoneHref: `tel:${PHONE_E164}`,
   address: {
-    line1: "Champadanga Road, Moktarpur",
-    line2: "Champadanga, West Bengal 712401",
-    plusCode: "RXRG+XJR",
-    landmark: "Near Tirupati Shopping Mall & Joyguru E-bike Centre",
+    street: "Lotus Lane",
+    line1: "18 Lotus Lane, Greenpark",
+    line2: "Ballygunge, Kolkata 700000",
+    locality: "Greenpark",
+    city: "Kolkata",
+    region: "West Bengal",
+    postalCode: "700000",
+    plusCode: "4P9X+7Q",
+    landmark: "Opposite Silver Oak Park & Metro Gate 2",
   },
-  geo: { lat: 22.8424875, lng: 87.9739407 },
+  geo: { lat: 22.5245, lng: 88.3652 },
 
-  // ✏️ placeholders
   tagline: "Crafted cuts for the whole family.",
-  whatsappNumber: "919564291671", // assumed same as phone
+  whatsappNumber: "915550148293",
   instagram: "" as string, // add full URL to show an Instagram link
 
   links: {
     directions:
-      "https://www.google.com/maps/dir/?api=1&destination=Devdas+Family+Saloon,+Champadanga,+West+Bengal+712401",
+      "https://www.google.com/maps/search/?api=1&query=22.5245,88.3652",
     reviews:
-      "https://www.google.com/maps/search/?api=1&query=Devdas+Family+Saloon+Champadanga",
+      "https://www.google.com/maps/search/?api=1&query=22.5245,88.3652",
     mapEmbed:
-      "https://www.google.com/maps?q=Devdas+Family+Saloon,+Champadanga@22.8424875,87.9739407&z=17&output=embed",
+      "https://www.google.com/maps?q=22.5245,88.3652&z=15&output=embed",
   },
 } as const;
 
@@ -158,28 +158,28 @@ export type Review = {
   text: string;
 };
 
-/** ✏️ Sample Google reviews — replace with real customer reviews when ready. */
+/** Sample reviews — randomized placeholder entries. */
 export const reviews: Review[] = [
   {
-    author: "Subhajit Mondal",
+    author: "Arjun Sen",
     rating: 5,
-    date: "2 months ago",
+    date: "1 month ago",
     service: "Haircut & beard",
     text: "Very neat fade and beard line-up without rushing. Clean towels, polite behaviour, and very reasonable rates compared to nearby salons.",
   },
   {
-    author: "Ananya Chatterjee",
+    author: "Priya Nair",
     rating: 5,
-    date: "3 months ago",
+    date: "2 months ago",
     service: "Hair spa & facial",
     text: "Went for a hair spa and fruit facial before a family function. Calm atmosphere, genuine products, and they actually listen to what you want.",
   },
   {
-    author: "Rakesh Jana",
-    rating: 4,
-    date: "5 months ago",
+    author: "Vikram Dasgupta",
+    rating: 5,
+    date: "4 months ago",
     service: "Family visit",
-    text: "Brought my son for his haircut and got mine done too. Patient with kids and easy to reach right on Champadanga Road. Booking on WhatsApp saves waiting time.",
+    text: "Brought my son for his haircut and got mine done too. Patient with kids and easy to reach right on Lotus Lane. Booking on WhatsApp saves waiting time.",
   },
 ];
 

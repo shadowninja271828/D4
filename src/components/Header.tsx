@@ -105,8 +105,8 @@ export function Header({ hideBook = false }: { hideBook?: boolean }) {
           onClick={() => setOpen(false)}
         >
           <span className="font-display text-[1.35rem] font-semibold tracking-tight text-ink sm:text-2xl">
-            Devdas
-            <span className="ml-1.5 font-normal italic text-gold">Family Saloon</span>
+            {salon.shortName}
+            <span className="ml-1.5 font-normal italic text-gold">{salon.subtitle}</span>
           </span>
         </Link>
 
